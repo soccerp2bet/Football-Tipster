@@ -713,6 +713,23 @@ function App() {
                     />
                     {play.likeCount}
                   </button>
+                  
+{isAdmin && (
+  <button
+    className="login-btn"
+    onClick={() => deletePlay(play)}
+    style={{
+      marginTop: "12px",
+      background: "#b42318",
+      color: "#ffffff",
+      border: "none",
+      display: "block"
+    }}
+  >
+    ELIMINA GIOCATA
+  </button>
+)}
+
                 </article>
               ))}
             </div>
