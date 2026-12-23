@@ -1,9 +1,10 @@
+
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
 import {
-  Activity, BarChart3, CalendarDays, ChevronRight,
-  CircleUserRound, Shield, Trophy, Users, LogOut
+  Shield, LogOut, Heart, Upload, Users, Trophy,
+  Activity, BarChart3, ImagePlus, RefreshCw
 } from "lucide-react";
 import "./style.css";
 
@@ -21,18 +22,41 @@ function App() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isExpert, setIsExpert] = useState(false);
+  const [plays, setPlays] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [showUsers, setShowUsers] = useState(false);
+
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [description, setDescription] = useState("");
+  const [publishing, setPublishing] = useState(false);
+
   useEffect(() => {
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (error) setMessage(error.message);
+    supabase.auth.getSession().then(({ data }) => {
       setSession(data?.session ?? null);
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, currentSession) => setSession(currentSession)
+      (_event, currentSession) => {
+        setSession(currentSession);
+      }
     );
 
     return () => listener.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (session) {
+      loadAccount();
+      loadPlays();
+    } else {
+      setIsAdmin(false);
+      setIsExpert(false);
+      setPlays([]);
+      setUsers([]);
+    }
+  }, [session]);
 
   function isAdult(date) {
     if (!date) return false;
@@ -57,7 +81,7 @@ function App() {
     try {
       if (mode === "register") {
         if (!isAdult(birthDate)) {
-          setMessage("La registrazione è riservata ai maggiorenni (+18).");
+          setMessage("Registrazione riservata ai maggiorenni (+18).");
           return;
         }
 
@@ -76,11 +100,11 @@ function App() {
 
         if (error) throw error;
 
-        if (data.session) {
-          setMessage("Registrazione completata!");
-        } else {
-          setMessage("Controlla la tua email per confermare la registrazione.");
-        }
+        setMessage(
+          data.session
+            ? "Registrazione completata!"
+            : "Controlla la tua email per confermare la registrazione."
+        );
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -96,18 +120,223 @@ function App() {
     }
   }
 
+  async function loadAccount() {
+    const userId = session?.user?.id;
+    if (!userId) return;
+
+    const { data: roles, error: roleError } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId);
+
+    if (roleError) {
+      setMessage("Errore nel controllo dei permessi: " + roleError.message);
+      return;
+    }
+
+    const admin = roles?.some(item => item.role === "admin") ?? false;
+    setIsAdmin(admin);
+
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("expert_approved")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (profileError) {
+      setMessage("Errore nel controllo del profilo: " + profileError.message);
+      return;
+    }
+
+    setIsExpert(profile?.expert_approved === true);
+
+    if (admin) loadUsers();
+  }
+
+  async function loadUsers() {
+    const { data, error } = await supabase.rpc("admin_list_users");
+
+    if (error) {
+      setMessage("Errore elenco utenti: " + error.message);
+      return;
+    }
+
+    setUsers(data || []);
+  }
+
+  async function loadPlays() {
+    const { data, error } = await supabase
+      .from("plays")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      setMessage("Errore caricamento giocate: " + error.message);
+      return;
+    }
+
+    const { data: likes, error: likesError } = await supabase
+      .from("play_likes")
+      .select("play_id,user_id");
+
+    if (likesError) {
+      setMessage("Errore caricamento cuori: " + likesError.message);
+      return;
+    }
+
+    const currentUser = session?.user?.id;
+
+    const prepared = await Promise.all(
+      (data || []).map(async play => {
+        const { data: imageData } = await supabase
+          .storage
+          .from("giocate")
+          .createSignedUrl(play.image_path, 3600);
+
+        const playLikes = (likes || []).filter(
+          like => like.play_id === play.id
+        );
+
+        return {
+          ...play,
+          imageUrl: imageData?.signedUrl || null,
+          likeCount: playLikes.length,
+          liked: playLikes.some(like => like.user_id === currentUser)
+        };
+      })
+    );
+
+    setPlays(prepared);
+  }
+
+  async function publishPlay(e) {
+    e.preventDefault();
+
+    if (!selectedImage) {
+      setMessage("Seleziona prima uno screenshot.");
+      return;
+    }
+
+    if (!isAdmin && !isExpert) {
+      setMessage("Non sei autorizzato a pubblicare.");
+      return;
+    }
+
+    setPublishing(true);
+    setMessage("");
+
+    let path = null;
+
+    try {
+      const extension = selectedImage.name.split(".").pop().toLowerCase();
+      const allowed = ["jpg", "jpeg", "png", "webp"];
+
+      if (!allowed.includes(extension)) {
+        throw new Error("Formato immagine non supportato.");
+      }
+
+      if (selectedImage.size > 10 * 1024 * 1024) {
+        throw new Error("L'immagine supera il limite di 10 MB.");
+      }
+
+      path = `${session.user.id}/${crypto.randomUUID()}.${extension}`;
+
+      const { error: uploadError } = await supabase
+        .storage
+        .from("giocate")
+        .upload(path, selectedImage, {
+          contentType: selectedImage.type
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { error: insertError } = await supabase
+        .from("plays")
+        .insert({
+          user_id: session.user.id,
+          image_path: path,
+          description: description.trim() || null
+        });
+
+      if (insertError) {
+        await supabase.storage.from("giocate").remove([path]);
+        throw insertError;
+      }
+
+      setSelectedImage(null);
+      setDescription("");
+      e.target.reset();
+      setMessage("Giocata pubblicata correttamente!");
+      await loadPlays();
+    } catch (error) {
+      setMessage(error.message || "Errore durante la pubblicazione.");
+    } finally {
+      setPublishing(false);
+    }
+  }
+
+  async function toggleHeart(play) {
+    const userId = session?.user?.id;
+    if (!userId) return;
+
+    setPlays(current =>
+      current.map(item =>
+        item.id === play.id
+          ? {
+              ...item,
+              liked: !item.liked,
+              likeCount: item.likeCount + (item.liked ? -1 : 1)
+            }
+          : item
+      )
+    );
+
+    let result;
+
+    if (play.liked) {
+      result = await supabase
+        .from("play_likes")
+        .delete()
+        .eq("play_id", play.id)
+        .eq("user_id", userId);
+    } else {
+      result = await supabase
+        .from("play_likes")
+        .insert({
+          play_id: play.id,
+          user_id: userId
+        });
+    }
+
+    if (result.error) {
+      setMessage("Errore nella reazione: " + result.error.message);
+      await loadPlays();
+    }
+  }
+
   async function logout() {
     const { error } = await supabase.auth.signOut();
     if (error) setMessage(error.message);
+  }
+
+  function formatDate(date) {
+    return new Date(date).toLocaleString("it-IT", {
+      dateStyle: "short",
+      timeStyle: "short"
+    });
   }
 
   return (
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <div className="brand-mark"><Shield size={25} strokeWidth={2.2} /></div>
+          <div className="brand-mark">
+            <Shield size={25} />
+          </div>
           <div>
-            <div className="brand-name">FOOTBALL <span>TIPSTER</span></div>
+            <div className="brand-name">
+              FOOTBALL <span>TIPSTER</span>
+            </div>
             <div className="brand-sub">ANALISI • DATI • CALCIO</div>
           </div>
         </div>
@@ -167,12 +396,7 @@ function App() {
               </label>
 
               <button className="primary-btn auth-submit" disabled={loading}>
-                {loading
-                  ? "Attendi..."
-                  : mode === "register"
-                    ? "Registrati"
-                    : "Accedi"}
-                <ChevronRight size={18} />
+                {loading ? "Attendi..." : mode === "register" ? "Registrati" : "Accedi"}
               </button>
             </form>
 
@@ -195,26 +419,63 @@ function App() {
         <main>
           <section className="hero">
             <div className="hero-kicker">
-              <span className="pulse"></span> LA TUA PIATTAFORMA CALCISTICA
+              <span className="pulse"></span> AREA RISERVATA
             </div>
             <h1>Il calcio, letto<br /><em>con un altro</em> approccio.</h1>
-            <p>Benvenuto su Football Tipster. Sei entrato nella piattaforma.</p>
+            <p>Benvenuto su Football Tipster.</p>
           </section>
 
           <section className="section">
             <div className="section-heading">
               <div>
                 <div className="eyebrow">AREA RISERVATA</div>
-                <h2>Dentro il gioco.</h2>
+                <h2>Le giocate.</h2>
               </div>
-              <span className="section-tag">FOOTBALL TIPSTER</span>
+              <button className="login-btn" onClick={loadPlays}>
+                <RefreshCw size={15} /> Aggiorna
+              </button>
             </div>
+
+            {(isAdmin || isExpert) && (
+              <form className="auth-card" onSubmit={publishPlay}>
+                <h2><Upload size={20} /> Pubblica giocata</h2>
+
+                <label>
+                  Screenshot della giocata
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={e => setSelectedImage(e.target.files?.[0] || null)}
+                    required
+                  />
+                </label>
+
+                {selectedImage && (
+                  <p>{selectedImage.name}</p>
+                )}
+
+                <label>
+                  Descrizione (facoltativa)
+                  <textarea
+                    value={description}
+                    onChange={e => setDescription(e.target.value)}
+                    placeholder="Scrivi un commento sulla giocata..."
+                  />
+                </label>
+
+                <button className="primary-btn" disabled={publishing}>
+                  {publishing ? "Pubblicazione..." : "Pubblica"}
+                </button>
+              </form>
+            )}
+
+            {message && <p className="auth-message">{message}</p>}
 
             <div className="feature-grid">
               <article className="feature-card">
                 <div className="feature-icon green"><Activity /></div>
                 <h3>Analisi & Pronostici</h3>
-                <p>Contenuti degli esperti autorizzati.</p>
+                <p>Contenuti calcistici pubblicati dagli esperti.</p>
               </article>
 
               <article className="feature-card">
@@ -226,10 +487,101 @@ function App() {
               <article className="feature-card">
                 <div className="feature-icon lime"><Trophy /></div>
                 <h3>Risultati</h3>
-                <p>Storico delle analisi pubblicate.</p>
+                <p>Storico delle giocate pubblicate.</p>
               </article>
             </div>
+
+            <div className="plays-list">
+              {plays.length === 0 && (
+                <p>Non ci sono ancora giocate pubblicate.</p>
+              )}
+
+              {plays.map(play => (
+                <article className="feature-card" key={play.id}>
+                  {play.imageUrl ? (
+                    <img
+                      src={play.imageUrl}
+                      alt="Screenshot della giocata"
+                      style={{
+                        width: "100%",
+                        borderRadius: "12px",
+                        objectFit: "contain"
+                      }}
+                    />
+                  ) : (
+                    <p>Immagine non disponibile.</p>
+                  )}
+
+                  <p>
+                    Pubblicata il {formatDate(play.created_at)}
+                  </p>
+
+                  {play.description && <p>{play.description}</p>}
+
+                  <p>Esito: {play.result === "pending"
+                    ? "In attesa"
+                    : play.result === "won"
+                      ? "Vinta"
+                      : play.result === "lost"
+                        ? "Persa"
+                        : "Annullata"}
+                  </p>
+
+                  <button
+                    className="login-btn"
+                    onClick={() => toggleHeart(play)}
+                  >
+                    <Heart
+                      size={19}
+                      fill={play.liked ? "currentColor" : "none"}
+                    />
+                    {play.likeCount}
+                  </button>
+                </article>
+              ))}
+            </div>
           </section>
+
+          {isAdmin && (
+            <section className="section">
+              <div className="section-heading">
+                <div>
+                  <div className="eyebrow">SOLO AMMINISTRATORE</div>
+                  <h2>Gestione piattaforma</h2>
+                </div>
+                <Shield size={25} />
+              </div>
+
+              <button
+                className="primary-btn"
+                onClick={() => {
+                  setShowUsers(!showUsers);
+                  if (!showUsers) loadUsers();
+                }}
+              >
+                <Users size={18} />
+                {showUsers ? "Nascondi utenti" : "Utenti registrati"}
+              </button>
+
+              {showUsers && (
+                <div className="plays-list">
+                  <h3>Elenco utenti ({users.length})</h3>
+
+                  {users.map(user => (
+                    <article className="feature-card" key={user.id}>
+                      <p><strong>Email:</strong> {user.email}</p>
+                      <p><strong>Registrazione:</strong> {formatDate(user.registered_at)}</p>
+                      <p><strong>Ruolo:</strong> {user.account_role}</p>
+                      <p>
+                        <strong>Esperto approvato:</strong>{" "}
+                        {user.expert_approved ? "Sì" : "No"}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
         </main>
       )}
 
