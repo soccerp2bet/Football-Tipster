@@ -419,7 +419,48 @@ function App() {
       setPublishing(false);
     }
   }
+ async function deletePlay(play) {
+  if (!isAdmin) {
+    setMessage("Non sei autorizzato.");
+    return;
+  }
 
+  if (!window.confirm("Vuoi eliminare questa giocata definitivamente?")) {
+    return;
+  }
+
+  try {
+    setMessage("Eliminazione in corso...");
+
+    const { error } = await supabase
+      .from("plays")
+      .delete()
+      .eq("id", play.id);
+
+    if (error) throw error;
+
+    setPlays(current =>
+      current.filter(item => item.id !== play.id)
+    );
+
+    const { error: imageError } = await supabase
+      .storage
+      .from("giocate")
+      .remove([play.image_path]);
+
+    if (imageError) {
+      setMessage(
+        "Giocata eliminata, ma immagine non rimossa: " +
+        imageError.message
+      );
+    } else {
+      setMessage("Giocata e immagine eliminate correttamente!");
+    }
+
+  } catch (error) {
+    setMessage("Errore eliminazione: " + error.message);
+  }
+} 
   async function toggleHeart(play) {
     const userId = session?.user?.id;
     if (!userId) return;
