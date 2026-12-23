@@ -518,7 +518,73 @@ const [notificationLoading, setNotificationLoading] = useState(false);
       await loadPlays();
     }
   }
+  async function enableNotifications() {
+  if (!session?.user?.id) {
+    setMessage("Devi accedere per attivare le notifiche.");
+    return;
+  }
 
+  setNotificationLoading(true);
+  setMessage("");
+
+  try {
+    if (!("Notification" in window)) {
+      throw new Error("Il tuo browser non supporta le notifiche.");
+    }
+
+    if (!("serviceWorker" in navigator)) {
+      throw new Error("Il browser non supporta i Service Worker.");
+    }
+
+    const supported = await isSupported();
+
+    if (!supported) {
+      throw new Error("Le notifiche non sono supportate su questo dispositivo.");
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission !== "granted") {
+      throw new Error("Non hai autorizzato le notifiche.");
+    }
+
+    const registration = await navigator.serviceWorker.register(
+      "/firebase-messaging-sw.js"
+    );
+
+    const messaging = getMessaging(firebaseApp);
+
+    const token = await getToken(messaging, {
+      vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY,
+      serviceWorkerRegistration: registration
+    });
+
+    if (!token) {
+      throw new Error("Non è stato possibile registrare il dispositivo.");
+    }
+
+    const { error } = await supabase
+      .from("push_subscriptions")
+      .upsert(
+        {
+          user_id: session.user.id,
+          token,
+          platform: "web",
+          updated_at: new Date().toISOString()
+        },
+        { onConflict: "user_id,token" }
+      );
+
+    if (error) throw error;
+
+    setNotificationsEnabled(true);
+    setMessage("Notifiche attivate correttamente!");
+  } catch (error) {
+    setMessage(error.message || "Errore durante l'attivazione.");
+  } finally {
+    setNotificationLoading(false);
+  }
+}
   async function logout() {
     const { error } = await supabase.auth.signOut();
     if (error) setMessage(error.message);
