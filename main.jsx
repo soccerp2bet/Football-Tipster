@@ -22,8 +22,9 @@ function App() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (error) setMessage(error.message);
+      setSession(data?.session ?? null);
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange(
@@ -37,9 +38,14 @@ function App() {
     if (!date) return false;
     const birth = new Date(date + "T00:00:00");
     const today = new Date();
+
     let age = today.getFullYear() - birth.getFullYear();
     const month = today.getMonth() - birth.getMonth();
-    if (month < 0 || (month === 0 && today.getDate() < birth.getDate())) age--;
+
+    if (month < 0 || (month === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+
     return age >= 18 && birth <= today;
   }
 
@@ -51,7 +57,12 @@ function App() {
     try {
       if (mode === "register") {
         if (!isAdult(birthDate)) {
-          setMessage("Devi avere almeno 18 anni per registrarti.");
+          setMessage("La registrazione è riservata ai maggiorenni (+18).");
+          return;
+        }
+
+        if (password.length < 8) {
+          setMessage("La password deve contenere almeno 8 caratteri.");
           return;
         }
 
@@ -68,13 +79,14 @@ function App() {
         if (data.session) {
           setMessage("Registrazione completata!");
         } else {
-          setMessage("Registrazione completata. Controlla la tua email per confermare l'account.");
+          setMessage("Controlla la tua email per confermare la registrazione.");
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password
         });
+
         if (error) throw error;
       }
     } catch (error) {
@@ -85,26 +97,24 @@ function App() {
   }
 
   async function logout() {
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) setMessage(error.message);
   }
 
   return (
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <div className="brand-mark"><Shield size={25} /></div>
+          <div className="brand-mark"><Shield size={25} strokeWidth={2.2} /></div>
           <div>
             <div className="brand-name">FOOTBALL <span>TIPSTER</span></div>
             <div className="brand-sub">ANALISI • DATI • CALCIO</div>
           </div>
         </div>
-        {session ? (
+
+        {session && (
           <button className="login-btn" onClick={logout}>
             <LogOut size={16} /> Esci
-          </button>
-        ) : (
-          <button className="login-btn" onClick={() => setMode("login")}>
-            Accedi
           </button>
         )}
       </header>
@@ -157,7 +167,11 @@ function App() {
               </label>
 
               <button className="primary-btn auth-submit" disabled={loading}>
-                {loading ? "Attendi..." : mode === "register" ? "Registrati" : "Accedi"}
+                {loading
+                  ? "Attendi..."
+                  : mode === "register"
+                    ? "Registrati"
+                    : "Accedi"}
                 <ChevronRight size={18} />
               </button>
             </form>
@@ -180,7 +194,9 @@ function App() {
       ) : (
         <main>
           <section className="hero">
-            <div className="hero-kicker">LA TUA PIATTAFORMA CALCISTICA</div>
+            <div className="hero-kicker">
+              <span className="pulse"></span> LA TUA PIATTAFORMA CALCISTICA
+            </div>
             <h1>Il calcio, letto<br /><em>con un altro</em> approccio.</h1>
             <p>Benvenuto su Football Tipster. Sei entrato nella piattaforma.</p>
           </section>
@@ -200,11 +216,13 @@ function App() {
                 <h3>Analisi & Pronostici</h3>
                 <p>Contenuti degli esperti autorizzati.</p>
               </article>
+
               <article className="feature-card">
                 <div className="feature-icon blue"><BarChart3 /></div>
                 <h3>Statistiche</h3>
                 <p>Dati e approfondimenti sulle partite.</p>
               </article>
+
               <article className="feature-card">
                 <div className="feature-icon lime"><Trophy /></div>
                 <h3>Risultati</h3>
@@ -225,4 +243,3 @@ function App() {
 }
 
 createRoot(document.getElementById("root")).render(<App />);
-
