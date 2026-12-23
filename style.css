@@ -417,6 +417,101 @@ footer small {
   color: #657387;
 }
 
+/* CANDIDATURA TIPSTER */
+
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 24px;
+  margin-top: 45px;
+  padding: 45px 0 30px;
+}
+
+.tipster-invitation {
+  padding: 38px 30px;
+  text-align: center;
+  background: linear-gradient(145deg, #111f2d, #0b1720);
+  border: 1px solid #294438;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+.tipster-invitation h2 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(36px, 7vw, 58px);
+  line-height: 0.98;
+  margin: 18px 0;
+  color: #fff;
+}
+
+.tipster-invitation h2 em {
+  color: #91e56b;
+  font-style: normal;
+}
+
+.tipster-invitation > p {
+  max-width: 550px;
+  margin: 0 auto 24px;
+  color: #b4c0cf;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.tipster-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 390px;
+  margin: 0 auto 28px;
+  text-align: left;
+  color: #dce8df;
+  font-size: 13px;
+}
+
+.tipster-benefits div::first-letter {
+  color: #91e56b;
+}
+
+.tipster-cta {
+  display: inline-block;
+  padding: 15px 25px;
+  border-radius: 9px;
+  background: #91e56b;
+  color: #0a1b13;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+
+.tipster-invitation small {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  color: #849397;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.site-footer > .footer-brand {
+  margin-top: 8px;
+}
+
+@media (max-width: 700px) {
+  .site-footer {
+    padding-top: 30px;
+  }
+
+  .tipster-invitation {
+    padding: 32px 18px;
+  }
+
+  .tipster-cta {
+    width: 100%;
+    padding: 16px 10px;
+  }
+}
+
 /* VERSIONE SMARTPHONE */
 
 @media (max-width: 700px) {
