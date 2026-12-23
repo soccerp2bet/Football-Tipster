@@ -1,10 +1,13 @@
-
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
 import {
-  Shield, LogOut, Heart, Upload, Users, Trophy,
-  Activity, BarChart3, ImagePlus, RefreshCw
+  Shield,
+  LogOut,
+  Heart,
+  Upload,
+  Users,
+  RefreshCw
 } from "lucide-react";
 import "./style.css";
 
@@ -55,18 +58,23 @@ function App() {
       setIsExpert(false);
       setPlays([]);
       setUsers([]);
+      setShowUsers(false);
     }
   }, [session]);
 
   function isAdult(date) {
     if (!date) return false;
+
     const birth = new Date(date + "T00:00:00");
     const today = new Date();
 
     let age = today.getFullYear() - birth.getFullYear();
-    const month = today.getMonth() - birth.getMonth();
+    const month = today.getMonth();
 
-    if (month < 0 || (month === 0 && today.getDate() < birth.getDate())) {
+    if (
+      month < birth.getMonth() ||
+      (month === birth.getMonth() && today.getDate() < birth.getDate())
+    ) {
       age--;
     }
 
@@ -333,6 +341,7 @@ function App() {
           <div className="brand-mark">
             <Shield size={25} />
           </div>
+
           <div>
             <div className="brand-name">
               FOOTBALL <span>TIPSTER</span>
@@ -352,7 +361,11 @@ function App() {
         <main className="auth-area">
           <section className="auth-card">
             <div className="eyebrow">FOOTBALL TIPSTER</div>
-            <h1>{mode === "register" ? "Crea il tuo account" : "Bentornato"}</h1>
+
+            <h1>
+              {mode === "register" ? "Crea il tuo account" : "Bentornato"}
+            </h1>
+
             <p>
               {mode === "register"
                 ? "Registrati per entrare nella piattaforma."
@@ -396,7 +409,11 @@ function App() {
               </label>
 
               <button className="primary-btn auth-submit" disabled={loading}>
-                {loading ? "Attendi..." : mode === "register" ? "Registrati" : "Accedi"}
+                {loading
+                  ? "Attendi..."
+                  : mode === "register"
+                    ? "Registrati"
+                    : "Accedi"}
               </button>
             </form>
 
@@ -418,19 +435,24 @@ function App() {
       ) : (
         <main>
           <section className="hero">
-  <img
-    className="hero-football-image"
-    src="/file_00000000b56892108fbbbf186e8c501d.png"
-    alt="Stadio di calcio"
-  />
+            <img
+              className="hero-football-image"
+              src="/file_00000000b56892108fbbbf186e8c501d.png"
+              alt="Stadio di calcio"
+            />
 
-  <div className="hero-kicker">
-    <span className="pulse"></span> AREA RISERVATA
-  </div>
+            <div className="hero-kicker">
+              <span className="pulse"></span> AREA RISERVATA
+            </div>
 
-  <h1>Il calcio, letto<br /><em>con un altro</em> approccio.</h1>
-  <p>Benvenuto su Football Tipster.</p>
-</section>
+            <h1>
+              Il calcio, letto
+              <br />
+              <em>con un altro</em> approccio.
+            </h1>
+
+            <p>Benvenuto su Football Tipster.</p>
+          </section>
 
           <section className="section">
             <div className="section-heading">
@@ -438,6 +460,7 @@ function App() {
                 <div className="eyebrow">AREA RISERVATA</div>
                 <h2>Le giocate.</h2>
               </div>
+
               <button className="login-btn" onClick={loadPlays}>
                 <RefreshCw size={15} /> Aggiorna
               </button>
@@ -445,21 +468,23 @@ function App() {
 
             {(isAdmin || isExpert) && (
               <form className="auth-card" onSubmit={publishPlay}>
-                <h2><Upload size={20} /> Pubblica giocata</h2>
+                <h2>
+                  <Upload size={20} /> Pubblica giocata
+                </h2>
 
                 <label>
                   Screenshot della giocata
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    onChange={e => setSelectedImage(e.target.files?.[0] || null)}
+                    onChange={e =>
+                      setSelectedImage(e.target.files?.[0] || null)
+                    }
                     required
                   />
                 </label>
 
-                {selectedImage && (
-                  <p>{selectedImage.name}</p>
-                )}
+                {selectedImage && <p>{selectedImage.name}</p>}
 
                 <label>
                   Descrizione (facoltativa)
@@ -477,26 +502,6 @@ function App() {
             )}
 
             {message && <p className="auth-message">{message}</p>}
-
-            
-              <article className="feature-card">
-                <div className="feature-icon green"><Activity /></div>
-                <h3>Analisi & Pronostici</h3>
-                <p>Contenuti calcistici pubblicati dagli esperti.</p>
-              </article>
-
-              <article className="feature-card">
-                <div className="feature-icon blue"><BarChart3 /></div>
-                <h3>Statistiche</h3>
-                <p>Dati e approfondimenti sulle partite.</p>
-              </article>
-
-              <article className="feature-card">
-                <div className="feature-icon lime"><Trophy /></div>
-                <h3>Risultati</h3>
-                <p>Storico delle giocate pubblicate.</p>
-              </article>
-            </div>
 
             <div className="plays-list">
               {plays.length === 0 && (
@@ -525,13 +530,15 @@ function App() {
 
                   {play.description && <p>{play.description}</p>}
 
-                  <p>Esito: {play.result === "pending"
-                    ? "In attesa"
-                    : play.result === "won"
-                      ? "Vinta"
-                      : play.result === "lost"
-                        ? "Persa"
-                        : "Annullata"}
+                  <p>
+                    Esito:{" "}
+                    {play.result === "pending"
+                      ? "In attesa"
+                      : play.result === "won"
+                        ? "Vinta"
+                        : play.result === "lost"
+                          ? "Persa"
+                          : "Annullata"}
                   </p>
 
                   <button
@@ -556,6 +563,7 @@ function App() {
                   <div className="eyebrow">SOLO AMMINISTRATORE</div>
                   <h2>Gestione piattaforma</h2>
                 </div>
+
                 <Shield size={25} />
               </div>
 
@@ -576,9 +584,16 @@ function App() {
 
                   {users.map(user => (
                     <article className="feature-card" key={user.id}>
-                      <p><strong>Email:</strong> {user.email}</p>
-                      <p><strong>Registrazione:</strong> {formatDate(user.registered_at)}</p>
-                      <p><strong>Ruolo:</strong> {user.account_role}</p>
+                      <p>
+                        <strong>Email:</strong> {user.email}
+                      </p>
+                      <p>
+                        <strong>Registrazione:</strong>{" "}
+                        {formatDate(user.registered_at)}
+                      </p>
+                      <p>
+                        <strong>Ruolo:</strong> {user.account_role}
+                      </p>
                       <p>
                         <strong>Esperto approvato:</strong>{" "}
                         {user.expert_approved ? "Sì" : "No"}
@@ -593,7 +608,9 @@ function App() {
       )}
 
       <footer>
-        <div className="footer-brand">FOOTBALL <span>TIPSTER</span></div>
+        <div className="footer-brand">
+          FOOTBALL <span>TIPSTER</span>
+        </div>
         <div>Una piattaforma dedicata all'analisi calcistica.</div>
         <small>Accesso riservato ai maggiorenni. Contenuti informativi.</small>
       </footer>
