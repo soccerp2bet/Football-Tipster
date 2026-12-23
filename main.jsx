@@ -418,12 +418,19 @@ function App() {
       ) : (
         <main>
           <section className="hero">
-            <div className="hero-kicker">
-              <span className="pulse"></span> AREA RISERVATA
-            </div>
-            <h1>Il calcio, letto<br /><em>con un altro</em> approccio.</h1>
-            <p>Benvenuto su Football Tipster.</p>
-          </section>
+  <img
+    className="hero-football-image"
+    src="/file_00000000b56892108fbbbf186e8c501d.png"
+    alt="Stadio di calcio"
+  />
+
+  <div className="hero-kicker">
+    <span className="pulse"></span> AREA RISERVATA
+  </div>
+
+  <h1>Il calcio, letto<br /><em>con un altro</em> approccio.</h1>
+  <p>Benvenuto su Football Tipster.</p>
+</section>
 
           <section className="section">
             <div className="section-heading">
@@ -471,7 +478,7 @@ function App() {
 
             {message && <p className="auth-message">{message}</p>}
 
-            <div className="feature-grid">
+            
               <article className="feature-card">
                 <div className="feature-icon green"><Activity /></div>
                 <h3>Analisi & Pronostici</h3>
