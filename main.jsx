@@ -88,6 +88,37 @@ const [notificationLoading, setNotificationLoading] = useState(false);
       setShowRequests(false);
     }
   }, [session]);
+  useEffect(() => {
+  let unsubscribe;
+
+  async function setupForegroundNotifications() {
+    if (!session || Notification.permission !== "granted") return;
+
+    try {
+      if (!(await isSupported())) return;
+
+      const messaging = getMessaging(firebaseApp);
+
+      unsubscribe = onMessage(messaging, (payload) => {
+        const title =
+          payload.notification?.title || "⚽ FOOTBALL TIPSTER";
+
+        const body =
+          payload.notification?.body || "È stata pubblicata una nuova giocata!";
+
+        new Notification(title, { body });
+      });
+    } catch (error) {
+      console.error("Errore notifiche:", error);
+    }
+  }
+
+  setupForegroundNotifications();
+
+  return () => {
+    if (unsubscribe) unsubscribe();
+  };
+}, [session]);
 
   function isAdult(date) {
     if (!date) return false;
@@ -616,10 +647,25 @@ const [notificationLoading, setNotificationLoading] = useState(false);
         </div>
 
         {session && (
-          <button className="login-btn" onClick={logout}>
-            <LogOut size={16} /> Esci
-          </button>
-        )}
+  <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+    <button
+      className="login-btn"
+      onClick={enableNotifications}
+      disabled={notificationLoading || notificationsEnabled}
+    >
+      <Bell size={17} />
+      {notificationLoading
+        ? "Attendi..."
+        : notificationsEnabled
+          ? "Notifiche attive"
+          : "Attiva notifiche"}
+    </button>
+
+    <button className="login-btn" onClick={logout}>
+      <LogOut size={16} /> Esci
+    </button>
+  </div>
+)}
       </header>
 
       {!session ? (
