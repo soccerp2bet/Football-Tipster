@@ -31,7 +31,7 @@ body {
   margin: 0;
   min-width: 320px;
   background:
-    linear-gradient(rgba(4, 18, 12, 0.78), rgba(4, 18, 12, 0.78)),
+    linear-gradient(rgba(4, 18, 12, 0.40), rgba(4, 18, 12, 0.40)),
     url("/file_000000007a5c9210ab00802ef25da090.webp") center center / cover fixed;
   background-attachment: fixed;
 }
