@@ -30,9 +30,10 @@ function App() {
   const [plays, setPlays] = useState([]);
   const [users, setUsers] = useState([]);
   const [showUsers, setShowUsers] = useState(false);
+
   const [tipsterRequests, setTipsterRequests] = useState([]);
-const [myTipsterRequest, setMyTipsterRequest] = useState(null);
-const [showRequests, setShowRequests] = useState(false);
+  const [myTipsterRequest, setMyTipsterRequest] = useState(null);
+  const [showRequests, setShowRequests] = useState(false);
 
   const [selectedImage, setSelectedImage] = useState(null);
   const [description, setDescription] = useState("");
@@ -56,12 +57,16 @@ const [showRequests, setShowRequests] = useState(false);
     if (session) {
       loadAccount();
       loadPlays();
+      loadMyTipsterRequest();
     } else {
       setIsAdmin(false);
       setIsExpert(false);
       setPlays([]);
       setUsers([]);
       setShowUsers(false);
+      setTipsterRequests([]);
+      setMyTipsterRequest(null);
+      setShowRequests(false);
     }
   }, [session]);
 
@@ -76,7 +81,8 @@ const [showRequests, setShowRequests] = useState(false);
 
     if (
       month < birth.getMonth() ||
-      (month === birth.getMonth() && today.getDate() < birth.getDate())
+      (month === birth.getMonth() &&
+        today.getDate() < birth.getDate())
     ) {
       age--;
     }
@@ -141,11 +147,15 @@ const [showRequests, setShowRequests] = useState(false);
       .eq("user_id", userId);
 
     if (roleError) {
-      setMessage("Errore nel controllo dei permessi: " + roleError.message);
+      setMessage(
+        "Errore nel controllo dei permessi: " + roleError.message
+      );
       return;
     }
 
-    const admin = roles?.some(item => item.role === "admin") ?? false;
+    const admin =
+      roles?.some(item => item.role === "admin") ?? false;
+
     setIsAdmin(admin);
 
     const { data: profile, error: profileError } = await supabase
@@ -155,47 +165,21 @@ const [showRequests, setShowRequests] = useState(false);
       .maybeSingle();
 
     if (profileError) {
-      setMessage("Errore nel controllo del profilo: " + profileError.message);
+      setMessage(
+        "Errore nel controllo del profilo: " + profileError.message
+      );
       return;
     }
 
     setIsExpert(profile?.expert_approved === true);
 
-    if (admin) loadUsers();
+    if (admin) {
+      await loadUsers();
+      await loadTipsterRequests();
+    }
   }
 
-  async function loadUsers() async function loadMyTipsterRequest() {
-  if (!session?.user?.id) return;
-
-  const { data, error } = await supabase
-    .from("tipster_requests")
-    .select("id, status, created_at")
-    .eq("user_id", session.user.id)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (error) {
-    setMessage("Errore candidatura: " + error.message);
-    return;
-  }
-
-  setMyTipsterRequest(data || null);
-}
-
-async function loadTipsterRequests() {
-  const { data, error } = await supabase
-    .from("tipster_requests")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    setMessage("Errore caricamento candidature: " + error.message);
-    return;
-  }
-
-  setTipsterRequests(data || []);
-}{
+  async function loadUsers() {
     const { data, error } = await supabase.rpc("admin_list_users");
 
     if (error) {
@@ -204,6 +188,117 @@ async function loadTipsterRequests() {
     }
 
     setUsers(data || []);
+  }
+
+  async function loadMyTipsterRequest() {
+    if (!session?.user?.id) return;
+
+    const { data, error } = await supabase
+      .from("tipster_requests")
+      .select("id, status, created_at")
+      .eq("user_id", session.user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) {
+      setMessage("Errore candidatura: " + error.message);
+      return;
+    }
+
+    setMyTipsterRequest(data || null);
+  }
+
+  async function loadTipsterRequests() {
+    const { data, error } = await supabase
+      .from("tipster_requests")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      setMessage("Errore caricamento candidature: " + error.message);
+      return;
+    }
+
+    setTipsterRequests(data || []);
+  }
+
+  async function applyAsTipster() {
+    if (!session?.user?.id) {
+      setMessage("Devi accedere per candidarti.");
+      return;
+    }
+
+    if (isExpert) {
+      setMessage("Sei già un tipster approvato!");
+      return;
+    }
+
+    if (myTipsterRequest?.status === "pending") {
+      setMessage("Hai già una candidatura in attesa.");
+      return;
+    }
+
+    const { error } = await supabase
+      .from("tipster_requests")
+      .insert({
+        user_id: session.user.id
+      });
+
+    if (error) {
+      setMessage("Errore invio candidatura: " + error.message);
+      return;
+    }
+
+    setMessage("Candidatura inviata! Attendi l'approvazione.");
+    await loadMyTipsterRequest();
+  }
+
+  async function reviewTipsterRequest(request, approved) {
+    const newStatus = approved ? "approved" : "none";
+    const requestStatus = approved ? "approved" : "rejected";
+
+    const { error: roleError } = await supabase.rpc(
+      "admin_set_expert_status",
+      {
+        p_user_id: request.user_id,
+        p_status: newStatus
+      }
+    );
+
+    if (roleError) {
+      setMessage(
+        "Errore aggiornamento ruolo: " + roleError.message
+      );
+      return;
+    }
+
+    const { error: requestError } = await supabase
+      .from("tipster_requests")
+      .update({
+        status: requestStatus,
+        reviewed_at: new Date().toISOString(),
+        reviewed_by: session.user.id
+      })
+      .eq("id", request.id);
+
+    if (requestError) {
+      setMessage(
+        "Ruolo aggiornato, ma errore nella candidatura: " +
+          requestError.message
+      );
+      await loadTipsterRequests();
+      return;
+    }
+
+    setMessage(
+      approved
+        ? "Tipster approvato! Ora può pubblicare."
+        : "Candidatura rifiutata."
+    );
+
+    await loadTipsterRequests();
+    await loadUsers();
   }
 
   async function loadPlays() {
@@ -243,7 +338,9 @@ async function loadTipsterRequests() {
           ...play,
           imageUrl: imageData?.signedUrl || null,
           likeCount: playLikes.length,
-          liked: playLikes.some(like => like.user_id === currentUser)
+          liked: playLikes.some(
+            like => like.user_id === currentUser
+          )
         };
       })
     );
@@ -270,7 +367,11 @@ async function loadTipsterRequests() {
     let path = null;
 
     try {
-      const extension = selectedImage.name.split(".").pop().toLowerCase();
+      const extension = selectedImage.name
+        .split(".")
+        .pop()
+        .toLowerCase();
+
       const allowed = ["jpg", "jpeg", "png", "webp"];
 
       if (!allowed.includes(extension)) {
@@ -311,7 +412,9 @@ async function loadTipsterRequests() {
       setMessage("Giocata pubblicata correttamente!");
       await loadPlays();
     } catch (error) {
-      setMessage(error.message || "Errore durante la pubblicazione.");
+      setMessage(
+        error.message || "Errore durante la pubblicazione."
+      );
     } finally {
       setPublishing(false);
     }
@@ -380,7 +483,9 @@ async function loadTipsterRequests() {
             <div className="brand-name">
               FOOTBALL <span>TIPSTER</span>
             </div>
-            <div className="brand-sub">ANALISI • DATI • CALCIO</div>
+            <div className="brand-sub">
+              ANALISI • DATI • CALCIO
+            </div>
           </div>
         </div>
 
@@ -397,7 +502,9 @@ async function loadTipsterRequests() {
             <div className="eyebrow">FOOTBALL TIPSTER</div>
 
             <h1>
-              {mode === "register" ? "Crea il tuo account" : "Bentornato"}
+              {mode === "register"
+                ? "Crea il tuo account"
+                : "Bentornato"}
             </h1>
 
             <p>
@@ -442,7 +549,10 @@ async function loadTipsterRequests() {
                 />
               </label>
 
-              <button className="primary-btn auth-submit" disabled={loading}>
+              <button
+                className="primary-btn auth-submit"
+                disabled={loading}
+              >
                 {loading
                   ? "Attendi..."
                   : mode === "register"
@@ -451,7 +561,9 @@ async function loadTipsterRequests() {
               </button>
             </form>
 
-            {message && <p className="auth-message">{message}</p>}
+            {message && (
+              <p className="auth-message">{message}</p>
+            )}
 
             <button
               className="switch-mode"
@@ -495,13 +607,19 @@ async function loadTipsterRequests() {
                 <h2>Le giocate.</h2>
               </div>
 
-              <button className="login-btn" onClick={loadPlays}>
+              <button
+                className="login-btn"
+                onClick={loadPlays}
+              >
                 <RefreshCw size={15} /> Aggiorna
               </button>
             </div>
 
             {(isAdmin || isExpert) && (
-              <form className="auth-card" onSubmit={publishPlay}>
+              <form
+                className="auth-card"
+                onSubmit={publishPlay}
+              >
                 <h2>
                   <Upload size={20} /> Pubblica giocata
                 </h2>
@@ -529,13 +647,18 @@ async function loadTipsterRequests() {
                   />
                 </label>
 
-                <button className="primary-btn" disabled={publishing}>
+                <button
+                  className="primary-btn"
+                  disabled={publishing}
+                >
                   {publishing ? "Pubblicazione..." : "Pubblica"}
                 </button>
               </form>
             )}
 
-            {message && <p className="auth-message">{message}</p>}
+            {message && (
+              <p className="auth-message">{message}</p>
+            )}
 
             <div className="plays-list">
               {plays.length === 0 && (
@@ -543,7 +666,10 @@ async function loadTipsterRequests() {
               )}
 
               {plays.map(play => (
-                <article className="feature-card" key={play.id}>
+                <article
+                  className="feature-card"
+                  key={play.id}
+                >
                   {play.imageUrl ? (
                     <img
                       src={play.imageUrl}
@@ -562,7 +688,9 @@ async function loadTipsterRequests() {
                     Pubblicata il {formatDate(play.created_at)}
                   </p>
 
-                  {play.description && <p>{play.description}</p>}
+                  {play.description && (
+                    <p>{play.description}</p>
+                  )}
 
                   <p>
                     Esito:{" "}
@@ -594,7 +722,9 @@ async function loadTipsterRequests() {
             <section className="section">
               <div className="section-heading">
                 <div>
-                  <div className="eyebrow">SOLO AMMINISTRATORE</div>
+                  <div className="eyebrow">
+                    SOLO AMMINISTRATORE
+                  </div>
                   <h2>Gestione piattaforma</h2>
                 </div>
 
@@ -609,7 +739,9 @@ async function loadTipsterRequests() {
                 }}
               >
                 <Users size={18} />
-                {showUsers ? "Nascondi utenti" : "Utenti registrati"}
+                {showUsers
+                  ? "Nascondi utenti"
+                  : "Utenti registrati"}
               </button>
 
               {showUsers && (
@@ -617,7 +749,10 @@ async function loadTipsterRequests() {
                   <h3>Elenco utenti ({users.length})</h3>
 
                   {users.map(user => (
-                    <article className="feature-card" key={user.id}>
+                    <article
+                      className="feature-card"
+                      key={user.id}
+                    >
                       <p>
                         <strong>Email:</strong> {user.email}
                       </p>
@@ -636,54 +771,180 @@ async function loadTipsterRequests() {
                   ))}
                 </div>
               )}
+
+              <div style={{ marginTop: "25px" }}>
+                <button
+                  className="primary-btn"
+                  onClick={() => {
+                    setShowRequests(!showRequests);
+                    if (!showRequests) loadTipsterRequests();
+                  }}
+                >
+                  <Users size={18} />
+                  {showRequests
+                    ? "Nascondi candidature"
+                    : "Candidature tipster"}
+                </button>
+
+                {showRequests && (
+                  <div className="plays-list">
+                    <h3>
+                      Candidature (
+                      {
+                        tipsterRequests.filter(
+                          request => request.status === "pending"
+                        ).length
+                      }{" "}
+                      in attesa)
+                    </h3>
+
+                    {tipsterRequests.filter(
+                      request => request.status === "pending"
+                    ).length === 0 && (
+                      <p>
+                        Non ci sono candidature in attesa.
+                      </p>
+                    )}
+
+                    {tipsterRequests
+                      .filter(
+                        request => request.status === "pending"
+                      )
+                      .map(request => {
+                        const applicant = users.find(
+                          user => user.id === request.user_id
+                        );
+
+                        return (
+                          <article
+                            className="feature-card"
+                            key={request.id}
+                          >
+                            <p>
+                              <strong>Email:</strong>{" "}
+                              {applicant?.email || request.user_id}
+                            </p>
+
+                            <p>
+                              <strong>Data candidatura:</strong>{" "}
+                              {formatDate(request.created_at)}
+                            </p>
+
+                            <button
+                              className="primary-btn"
+                              onClick={() =>
+                                reviewTipsterRequest(request, true)
+                              }
+                            >
+                              Approva
+                            </button>
+
+                            <button
+                              className="login-btn"
+                              onClick={() =>
+                                reviewTipsterRequest(request, false)
+                              }
+                              style={{ marginLeft: "8px" }}
+                            >
+                              Rifiuta
+                            </button>
+                          </article>
+                        );
+                      })}
+                  </div>
+                )}
+              </div>
             </section>
           )}
         </main>
       )}
 
-      
-<footer className="site-footer">
-  <div className="tipster-invitation">
-    <div className="eyebrow">COLLABORA CON NOI</div>
+      <footer className="site-footer">
+        <div className="tipster-invitation">
+          <div className="eyebrow">COLLABORA CON NOI</div>
 
-    <h2>
-      HAI QUALCOSA DA
-      <br />
-      <em>CONDIVIDERE?</em>
-    </h2>
+          <h2>
+            HAI QUALCOSA DA
+            <br />
+            <em>CONDIVIDERE?</em>
+          </h2>
 
-    <p>
-      Hai esperienza nel mondo del calcio e vuoi
-      condividere le tue analisi con la nostra community?
-    </p>
+          <p>
+            Hai esperienza nel mondo del calcio e vuoi
+            condividere le tue analisi con la nostra community?
+          </p>
 
-    <div className="tipster-benefits">
-      <div>✓ Pubblica le tue analisi e giocate</div>
-      <div>✓ Fai conoscere il tuo metodo</div>
-      <div>✓ Entra nella community Football Tipster</div>
-    </div>
+          <div className="tipster-benefits">
+            <div>✓ Pubblica le tue analisi e giocate</div>
+            <div>✓ Fai conoscere il tuo metodo</div>
+            <div>✓ Entra nella community Football Tipster</div>
+          </div>
 
-    <div className="tipster-cta">
-      DIVENTA UN NOSTRO TIPSTER
-    </div>
+          {session ? (
+            <button
+              type="button"
+              className="tipster-cta"
+              onClick={applyAsTipster}
+              disabled={
+                isExpert ||
+                myTipsterRequest?.status === "pending"
+              }
+              style={{
+                border: "none",
+                cursor:
+                  isExpert ||
+                  myTipsterRequest?.status === "pending"
+                    ? "default"
+                    : "pointer",
+                font: "inherit"
+              }}
+            >
+              {isExpert
+                ? "SEI GIÀ UN TIPSTER"
+                : myTipsterRequest?.status === "pending"
+                  ? "CANDIDATURA IN ATTESA"
+                  : "DIVENTA UN NOSTRO TIPSTER"}
+            </button>
+          ) : (
+            <div className="tipster-cta">
+              ACCEDI PER CANDIDARTI
+            </div>
+          )}
 
-    <small>
-      Le candidature sono valutate e approvate
-      direttamente dall'amministratore.
-    </small>
-  </div>
+          {session &&
+            myTipsterRequest?.status === "pending" && (
+              <p>
+                La tua candidatura è stata inviata ed è in attesa
+                di approvazione.
+              </p>
+            )}
 
-  <div className="footer-brand">
-    FOOTBALL <span>TIPSTER</span>
-  </div>
+          {session &&
+            myTipsterRequest?.status === "rejected" && (
+              <p>
+                La candidatura precedente non è stata approvata.
+                Puoi inviarne una nuova.
+              </p>
+            )}
 
-  <div>Una piattaforma dedicata all'analisi calcistica.</div>
+          <small>
+            Le candidature sono valutate e approvate
+            direttamente dall'amministratore.
+          </small>
+        </div>
 
-  <small>
-    Accesso riservato ai maggiorenni. Contenuti informativi.
-  </small>
-</footer>
+        <div className="footer-brand">
+          FOOTBALL <span>TIPSTER</span>
+        </div>
 
+        <div>
+          Una piattaforma dedicata all'analisi calcistica.
+        </div>
+
+        <small>
+          Accesso riservato ai maggiorenni. Contenuti informativi.
+        </small>
+      </footer>
     </div>
   );
 }
