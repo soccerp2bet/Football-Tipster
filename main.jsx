@@ -22,6 +22,16 @@ const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_ANON_KEY
 );
+const firebaseConfig = {
+  apiKey: "AIzaSyB7FKWsGiLzjDLM9B-2qSW2f76MeS1e_DA",
+  authDomain: "football-tipster-b8318.firebaseapp.com",
+  projectId: "football-tipster-b8318",
+  storageBucket: "football-tipster-b8318.firebasestorage.app",
+  messagingSenderId: "411736042742",
+  appId: "1:411736042742:web:993b7c50a9af50906650d7"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
 
 function App() {
   const [session, setSession] = useState(null);
@@ -45,6 +55,8 @@ function App() {
   const [selectedImage, setSelectedImage] = useState(null);
   const [description, setDescription] = useState("");
   const [publishing, setPublishing] = useState(false);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+const [notificationLoading, setNotificationLoading] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
