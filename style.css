@@ -27,11 +27,20 @@ textarea {
 button {
   cursor: pointer;
 }
-
+body {
+  margin: 0;
+  min-width: 320px;
+  background:
+    linear-gradient(rgba(4, 18, 12, 0.78), rgba(4, 18, 12, 0.78)),
+    url("/file_000000007a5c9210ab00802ef25da090.webp") center center / cover fixed;
+  background-attachment: fixed;
+}
 .app-shell {
   max-width: 1180px;
   margin: auto;
   padding: 0 28px;
+  position: relative;
+  z-index: 1;
 }
 
 /* HEADER */
