@@ -133,9 +133,9 @@ button {
   z-index: -1;
   background: linear-gradient(
     90deg,
-    rgba(5, 12, 24, 0.96) 0%,
-    rgba(5, 12, 24, 0.78) 48%,
-    rgba(5, 12, 24, 0.28) 100%
+    rgba(5, 12, 24, 0.68) 0%,
+    rgba(5, 12, 24, 0.42) 48%,
+    rgba(5, 12, 24, 0.12) 100%
   );
 }
 
