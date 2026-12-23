@@ -607,13 +607,49 @@ function App() {
         </main>
       )}
 
-      <footer>
-        <div className="footer-brand">
-          FOOTBALL <span>TIPSTER</span>
-        </div>
-        <div>Una piattaforma dedicata all'analisi calcistica.</div>
-        <small>Accesso riservato ai maggiorenni. Contenuti informativi.</small>
-      </footer>
+      
+<footer className="site-footer">
+  <div className="tipster-invitation">
+    <div className="eyebrow">COLLABORA CON NOI</div>
+
+    <h2>
+      HAI QUALCOSA DA
+      <br />
+      <em>CONDIVIDERE?</em>
+    </h2>
+
+    <p>
+      Hai esperienza nel mondo del calcio e vuoi
+      condividere le tue analisi con la nostra community?
+    </p>
+
+    <div className="tipster-benefits">
+      <div>✓ Pubblica le tue analisi e giocate</div>
+      <div>✓ Fai conoscere il tuo metodo</div>
+      <div>✓ Entra nella community Football Tipster</div>
+    </div>
+
+    <div className="tipster-cta">
+      DIVENTA UN NOSTRO TIPSTER
+    </div>
+
+    <small>
+      Le candidature sono valutate e approvate
+      direttamente dall'amministratore.
+    </small>
+  </div>
+
+  <div className="footer-brand">
+    FOOTBALL <span>TIPSTER</span>
+  </div>
+
+  <div>Una piattaforma dedicata all'analisi calcistica.</div>
+
+  <small>
+    Accesso riservato ai maggiorenni. Contenuti informativi.
+  </small>
+</footer>
+
     </div>
   );
 }
