@@ -1,14 +1,21 @@
-import React, { useEffect, useState } from "react";
-import { createRoot } from "react-dom/client";
-import { createClient } from "@supabase/supabase-js";
 import {
   Shield,
   LogOut,
   Heart,
   Upload,
   Users,
-  RefreshCw
+  RefreshCw,
+  Bell
 } from "lucide-react";
+
+import { initializeApp } from "firebase/app";
+
+import {
+  getMessaging,
+  getToken,
+  onMessage,
+  isSupported
+} from "firebase/messaging";
 import "./style.css";
 
 const supabase = createClient(
