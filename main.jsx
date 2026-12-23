@@ -455,6 +455,23 @@ const [notificationLoading, setNotificationLoading] = useState(false);
         await supabase.storage.from("giocate").remove([path]);
         throw insertError;
       }
+      try {
+  const { error: notificationError } =
+    await supabase.functions.invoke("send-play-notification", {
+      body: {
+        title: "⚽ Nuova giocata su Football Tipster",
+        body: description.trim()
+          ? description.trim()
+          : "È stata pubblicata una nuova giocata!"
+      }
+    });
+
+  if (notificationError) {
+    console.error("Errore invio notifiche:", notificationError);
+  }
+} catch (notificationError) {
+  console.error("Errore notifiche:", notificationError);
+}
 
       setSelectedImage(null);
       setDescription("");
