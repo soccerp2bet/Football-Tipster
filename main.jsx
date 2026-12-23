@@ -30,6 +30,9 @@ function App() {
   const [plays, setPlays] = useState([]);
   const [users, setUsers] = useState([]);
   const [showUsers, setShowUsers] = useState(false);
+  const [tipsterRequests, setTipsterRequests] = useState([]);
+const [myTipsterRequest, setMyTipsterRequest] = useState(null);
+const [showRequests, setShowRequests] = useState(false);
 
   const [selectedImage, setSelectedImage] = useState(null);
   const [description, setDescription] = useState("");
@@ -161,7 +164,38 @@ function App() {
     if (admin) loadUsers();
   }
 
-  async function loadUsers() {
+  async function loadUsers() async function loadMyTipsterRequest() {
+  if (!session?.user?.id) return;
+
+  const { data, error } = await supabase
+    .from("tipster_requests")
+    .select("id, status, created_at")
+    .eq("user_id", session.user.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    setMessage("Errore candidatura: " + error.message);
+    return;
+  }
+
+  setMyTipsterRequest(data || null);
+}
+
+async function loadTipsterRequests() {
+  const { data, error } = await supabase
+    .from("tipster_requests")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    setMessage("Errore caricamento candidature: " + error.message);
+    return;
+  }
+
+  setTipsterRequests(data || []);
+}{
     const { data, error } = await supabase.rpc("admin_list_users");
 
     if (error) {
