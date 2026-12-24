@@ -504,9 +504,10 @@ function App() {
         .from("plays")
         .insert({
           user_id: session.user.id,
-          image_path: path,
-          description: description.trim() || null
-        });
+image_path: path,
+description: description.trim() || null,
+play_url: playUrl.trim() || null
+});
 
       if (insertError) {
         await supabase.storage.from("giocate").remove([path]);
