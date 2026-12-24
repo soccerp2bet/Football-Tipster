@@ -118,8 +118,8 @@ function App() {
         }
 
         const registration = await navigator.serviceWorker.register(
-  "/sw.js"
-);
+          "/sw.js"
+        );
 
         const messaging = getMessaging(firebaseApp);
 
@@ -522,7 +522,8 @@ play_url: playUrl.trim() || null
               title: "⚽ Nuova giocata su Football Tipster",
               body: description.trim()
                 ? description.trim()
-                : "È stata pubblicata una nuova giocata!"
+                : "È stata pubblicata una nuova giocata!",
+              url: "https://football-tipster-3f8h.vercel.app/"
             }
           });
 
@@ -662,7 +663,7 @@ play_url: playUrl.trim() || null
       }
 
       const registration = await navigator.serviceWorker.register(
-        "/firebase-messaging-sw.js"
+        "/sw.js"
       );
 
       const messaging = getMessaging(firebaseApp);
