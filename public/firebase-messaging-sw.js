@@ -1,3 +1,4 @@
+
 importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js");
 importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js");
 
@@ -15,9 +16,11 @@ const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
   const title = payload.notification?.title || "FOOTBALL TIPSTER";
+
   const options = {
     body: payload.notification?.body || "È stata pubblicata una nuova giocata!",
-    icon: "/favicon.ico",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
     data: {
       url: "/"
     }
@@ -28,6 +31,7 @@ messaging.onBackgroundMessage((payload) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
+
   event.waitUntil(
     clients.openWindow(event.notification.data?.url || "/")
   );
