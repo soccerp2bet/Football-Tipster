@@ -995,6 +995,27 @@ play_url: playUrl.trim() || null
                       ELIMINA GIOCATA
                     </button>
                   )}
+                  {play.play_url && (
+  <a
+    href={play.play_url}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="primary-btn"
+    style={{ display: "block", textAlign: "center", marginTop: "12px" }}
+  >
+    VEDI GIOCATA
+  </a>
+)}
+
+<a
+  href="https://sportium.it/fwlink/account-registration?father=gkp2bet23"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="login-btn"
+  style={{ display: "block", textAlign: "center", marginTop: "10px" }}
+>
+  REGISTRATI
+</a>
                 </article>
               ))}
             </div>
