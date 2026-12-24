@@ -31,16 +31,15 @@ self.addEventListener("activate", (event) => {
 
 // Notifiche ricevute quando l'app è in background o chiusa
 messaging.onBackgroundMessage((payload) => {
-  const title =
-    payload.notification?.title || "⚽ FOOTBALL TIPSTER";
+  const title = payload.data?.title || "⚽ FOOTBALL TIPSTER";
 
   const options = {
-    body:
-      payload.notification?.body ||
-      "È stata pubblicata una nuova giocata!",
+    body: payload.data?.body || "È stata pubblicata una nuova giocata!",
     icon: "/icons/icon-192.png",
     badge: "/icons/icon-192.png",
-    data: { url: "/" }
+    data: {
+      url: payload.data?.url || "/"
+    }
   };
 
   self.registration.showNotification(title, options);
