@@ -58,7 +58,7 @@ function App() {
   const [showRequests, setShowRequests] = useState(false);
 
   const [selectedImage, setSelectedImage] = useState(null);
-  const [description, setDescription] = useState("");
+  const [playUrl, setPlayUrl] = useState("");
   const [publishing, setPublishing] = useState(false);
 
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
