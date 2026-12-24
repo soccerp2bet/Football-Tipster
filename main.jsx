@@ -1157,5 +1157,14 @@ const [notificationLoading, setNotificationLoading] = useState(false);
     </div>
   );
 }
-
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("/sw.js")
+      .then(() => console.log("PWA attivata"))
+      .catch((error) =>
+        console.error("Errore PWA:", error)
+      );
+  });
+}
 createRoot(document.getElementById("root")).render(<App />);
