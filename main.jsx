@@ -942,8 +942,10 @@ function App() {
                   </p>
 
                   {play.description && (
-                    <p>{play.description}</p>
-                  )}
+  <p className="play-description">
+    {play.description}
+  </p>
+)}
 
                   <p>
                     Esito:{" "}
