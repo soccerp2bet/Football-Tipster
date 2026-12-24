@@ -91,37 +91,90 @@ const [notificationLoading, setNotificationLoading] = useState(false);
       setShowRequests(false);
     }
   }, [session]);
-  useEffect(() => {
+  
+useEffect(() => {
   let unsubscribe;
+  let cancelled = false;
 
-  async function setupForegroundNotifications() {
-    if (!session || Notification.permission !== "granted") return;
+  async function setupNotifications() {
+    if (!session?.user?.id) {
+      setNotificationsEnabled(false);
+      return;
+    }
 
     try {
+      if (!("Notification" in window)) return;
+      if (!("serviceWorker" in navigator)) return;
       if (!(await isSupported())) return;
+
+      // Controlla se l'utente ha già autorizzato le notifiche
+      if (Notification.permission !== "granted") {
+        setNotificationsEnabled(false);
+        return;
+      }
+
+      // Recupera il Service Worker
+      const registration = await navigator.serviceWorker.register(
+        "/firebase-messaging-sw.js"
+      );
 
       const messaging = getMessaging(firebaseApp);
 
+      // Recupera il token già registrato sul dispositivo
+      const token = await getToken(messaging, {
+        vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY,
+        serviceWorkerRegistration: registration
+      });
+
+      if (!token || cancelled) return;
+
+      // Aggiorna o registra il dispositivo per l'utente
+      const { error } = await supabase
+        .from("push_subscriptions")
+        .upsert(
+          {
+            user_id: session.user.id,
+            token,
+            platform: "web",
+            updated_at: new Date().toISOString()
+          },
+          { onConflict: "user_id,token" }
+        );
+
+      if (error) throw error;
+
+      if (cancelled) return;
+
+      setNotificationsEnabled(true);
+
+      // Gestisce le notifiche quando l'app è aperta
       unsubscribe = onMessage(messaging, (payload) => {
         const title =
           payload.notification?.title || "⚽ FOOTBALL TIPSTER";
 
         const body =
-          payload.notification?.body || "È stata pubblicata una nuova giocata!";
+          payload.notification?.body ||
+          "È stata pubblicata una nuova giocata!";
 
         new Notification(title, { body });
       });
+
     } catch (error) {
-      console.error("Errore notifiche:", error);
+      console.error("Errore controllo notifiche:", error);
+      if (!cancelled) {
+        setNotificationsEnabled(false);
+      }
     }
   }
 
-  setupForegroundNotifications();
+  setupNotifications();
 
   return () => {
+    cancelled = true;
     if (unsubscribe) unsubscribe();
   };
 }, [session]);
+
 
   function isAdult(date) {
     if (!date) return false;
