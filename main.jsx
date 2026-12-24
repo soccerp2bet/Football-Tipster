@@ -19,12 +19,14 @@ import {
   onMessage,
   isSupported
 } from "firebase/messaging";
+
 import "./style.css";
 
 const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_ANON_KEY
 );
+
 const firebaseConfig = {
   apiKey: "AIzaSyB7FKWsGiLzjDLM9B-2qSW2f76MeS1e_DA",
   authDomain: "football-tipster-b8318.firebaseapp.com",
@@ -58,8 +60,9 @@ function App() {
   const [selectedImage, setSelectedImage] = useState(null);
   const [description, setDescription] = useState("");
   const [publishing, setPublishing] = useState(false);
+
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
-const [notificationLoading, setNotificationLoading] = useState(false);
+  const [notificationLoading, setNotificationLoading] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -91,94 +94,88 @@ const [notificationLoading, setNotificationLoading] = useState(false);
       setShowRequests(false);
     }
   }, [session]);
-  
-useEffect(() => {
-  let unsubscribe;
-  let cancelled = false;
 
-  async function setupNotifications() {
-    if (!session?.user?.id) {
-      setNotificationsEnabled(false);
-      return;
-    }
+  // CONFIGURAZIONE NOTIFICHE
+  useEffect(() => {
+    let unsubscribe;
+    let cancelled = false;
 
-    try {
-      if (!("Notification" in window)) return;
-      if (!("serviceWorker" in navigator)) return;
-      if (!(await isSupported())) return;
-
-      // Controlla se l'utente ha già autorizzato le notifiche
-      if (Notification.permission !== "granted") {
+    async function setupNotifications() {
+      if (!session?.user?.id) {
         setNotificationsEnabled(false);
         return;
       }
 
-      // Recupera il Service Worker
-      const registration = await navigator.serviceWorker.register(
-        "/firebase-messaging-sw.js"
-      );
+      try {
+        if (!("Notification" in window)) return;
+        if (!("serviceWorker" in navigator)) return;
+        if (!(await isSupported())) return;
 
-      const messaging = getMessaging(firebaseApp);
+        if (Notification.permission !== "granted") {
+          setNotificationsEnabled(false);
+          return;
+        }
 
-      // Recupera il token già registrato sul dispositivo
-      const token = await getToken(messaging, {
-        vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY,
-        serviceWorkerRegistration: registration
-      });
-
-      if (!token || cancelled) return;
-
-      // Aggiorna o registra il dispositivo per l'utente
-      const { error } = await supabase
-        .from("push_subscriptions")
-        .upsert(
-          {
-            user_id: session.user.id,
-            token,
-            platform: "web",
-            updated_at: new Date().toISOString()
-          },
-          { onConflict: "user_id,token" }
+        const registration = await navigator.serviceWorker.register(
+          "/firebase-messaging-sw.js"
         );
 
-      if (error) throw error;
+        const messaging = getMessaging(firebaseApp);
 
-      if (cancelled) return;
+        const token = await getToken(messaging, {
+          vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY,
+          serviceWorkerRegistration: registration
+        });
 
-      setNotificationsEnabled(true);
+        if (!token || cancelled) return;
 
-      // Gestisce le notifiche quando l'app è aperta
-      unsubscribe = onMessage(messaging, (payload) => {
-        const title =
-          payload.notification?.title || "⚽ FOOTBALL TIPSTER";
+        const { error } = await supabase
+          .from("push_subscriptions")
+          .upsert(
+            {
+              user_id: session.user.id,
+              token,
+              platform: "web",
+              updated_at: new Date().toISOString()
+            },
+            { onConflict: "user_id,token" }
+          );
 
-        const body =
-          payload.notification?.body ||
-          "È stata pubblicata una nuova giocata!";
+        if (error) throw error;
 
-        registration.showNotification(title, {
-  body,
-  icon: "/icons/icon-192.png",
-  badge: "/icons/icon-192.png"
-});
-      });
+        if (cancelled) return;
 
-    } catch (error) {
-      console.error("Errore controllo notifiche:", error);
-      if (!cancelled) {
-        setNotificationsEnabled(false);
+        setNotificationsEnabled(true);
+
+        // IMPORTANTE:
+        // Quando l'app è aperta non mostriamo una seconda
+        // notifica di sistema. Firebase gestisce il messaggio.
+        unsubscribe = onMessage(messaging, (payload) => {
+          console.log(
+            "Notifica ricevuta con app aperta:",
+            payload
+          );
+        });
+
+      } catch (error) {
+        console.error("Errore controllo notifiche:", error);
+
+        if (!cancelled) {
+          setNotificationsEnabled(false);
+        }
       }
     }
-  }
 
-  setupNotifications();
+    setupNotifications();
 
-  return () => {
-    cancelled = true;
-    if (unsubscribe) unsubscribe();
-  };
-}, [session]);
+    return () => {
+      cancelled = true;
 
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
+  }, [session]);
 
   function isAdult(date) {
     if (!date) return false;
@@ -515,29 +512,31 @@ useEffect(() => {
         await supabase.storage.from("giocate").remove([path]);
         throw insertError;
       }
-      try {
-  const { error: notificationError } =
-    await supabase.functions.invoke("send-play-notification", {
-      body: {
-        title: "⚽ Nuova giocata su Football Tipster",
-        body: description.trim()
-          ? description.trim()
-          : "È stata pubblicata una nuova giocata!"
-      }
-    });
 
-  if (notificationError) {
-    console.error("Errore invio notifiche:", notificationError);
-  }
-} catch (notificationError) {
-  console.error("Errore notifiche:", notificationError);
-}
+      try {
+        const { error: notificationError } =
+          await supabase.functions.invoke("send-play-notification", {
+            body: {
+              title: "⚽ Nuova giocata su Football Tipster",
+              body: description.trim()
+                ? description.trim()
+                : "È stata pubblicata una nuova giocata!"
+            }
+          });
+
+        if (notificationError) {
+          console.error("Errore invio notifiche:", notificationError);
+        }
+      } catch (notificationError) {
+        console.error("Errore notifiche:", notificationError);
+      }
 
       setSelectedImage(null);
       setDescription("");
       e.target.reset();
       setMessage("Giocata pubblicata correttamente!");
       await loadPlays();
+
     } catch (error) {
       setMessage(
         error.message || "Errore durante la pubblicazione."
@@ -546,48 +545,50 @@ useEffect(() => {
       setPublishing(false);
     }
   }
- async function deletePlay(play) {
-  if (!isAdmin) {
-    setMessage("Non sei autorizzato.");
-    return;
-  }
 
-  if (!window.confirm("Vuoi eliminare questa giocata definitivamente?")) {
-    return;
-  }
-
-  try {
-    setMessage("Eliminazione in corso...");
-
-    const { error } = await supabase
-      .from("plays")
-      .delete()
-      .eq("id", play.id);
-
-    if (error) throw error;
-
-    setPlays(current =>
-      current.filter(item => item.id !== play.id)
-    );
-
-    const { error: imageError } = await supabase
-      .storage
-      .from("giocate")
-      .remove([play.image_path]);
-
-    if (imageError) {
-      setMessage(
-        "Giocata eliminata, ma immagine non rimossa: " +
-        imageError.message
-      );
-    } else {
-      setMessage("Giocata e immagine eliminate correttamente!");
+  async function deletePlay(play) {
+    if (!isAdmin) {
+      setMessage("Non sei autorizzato.");
+      return;
     }
 
-  } catch (error) {
-    setMessage("Errore eliminazione: " + error.message);
+    if (!window.confirm("Vuoi eliminare questa giocata definitivamente?")) {
+      return;
+    }
+
+    try {
+      setMessage("Eliminazione in corso...");
+
+      const { error } = await supabase
+        .from("plays")
+        .delete()
+        .eq("id", play.id);
+
+      if (error) throw error;
+
+      setPlays(current =>
+        current.filter(item => item.id !== play.id)
+      );
+
+      const { error: imageError } = await supabase
+        .storage
+        .from("giocate")
+        .remove([play.image_path]);
+
+      if (imageError) {
+        setMessage(
+          "Giocata eliminata, ma immagine non rimossa: " +
+          imageError.message
+        );
+      } else {
+        setMessage("Giocata e immagine eliminate correttamente!");
+      }
+
+    } catch (error) {
+      setMessage("Errore eliminazione: " + error.message);
+    }
   }
-} 
+
   async function toggleHeart(play) {
     const userId = session?.user?.id;
     if (!userId) return;
@@ -626,73 +627,76 @@ useEffect(() => {
       await loadPlays();
     }
   }
+
   async function enableNotifications() {
-  if (!session?.user?.id) {
-    setMessage("Devi accedere per attivare le notifiche.");
-    return;
-  }
-
-  setNotificationLoading(true);
-  setMessage("");
-
-  try {
-    if (!("Notification" in window)) {
-      throw new Error("Il tuo browser non supporta le notifiche.");
+    if (!session?.user?.id) {
+      setMessage("Devi accedere per attivare le notifiche.");
+      return;
     }
 
-    if (!("serviceWorker" in navigator)) {
-      throw new Error("Il browser non supporta i Service Worker.");
-    }
+    setNotificationLoading(true);
+    setMessage("");
 
-    const supported = await isSupported();
+    try {
+      if (!("Notification" in window)) {
+        throw new Error("Il tuo browser non supporta le notifiche.");
+      }
 
-    if (!supported) {
-      throw new Error("Le notifiche non sono supportate su questo dispositivo.");
-    }
+      if (!("serviceWorker" in navigator)) {
+        throw new Error("Il browser non supporta i Service Worker.");
+      }
 
-    const permission = await Notification.requestPermission();
+      const supported = await isSupported();
 
-    if (permission !== "granted") {
-      throw new Error("Non hai autorizzato le notifiche.");
-    }
+      if (!supported) {
+        throw new Error("Le notifiche non sono supportate su questo dispositivo.");
+      }
 
-    const registration = await navigator.serviceWorker.register(
-      "/firebase-messaging-sw.js"
-    );
+      const permission = await Notification.requestPermission();
 
-    const messaging = getMessaging(firebaseApp);
+      if (permission !== "granted") {
+        throw new Error("Non hai autorizzato le notifiche.");
+      }
 
-    const token = await getToken(messaging, {
-      vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY,
-      serviceWorkerRegistration: registration
-    });
-
-    if (!token) {
-      throw new Error("Non è stato possibile registrare il dispositivo.");
-    }
-
-    const { error } = await supabase
-      .from("push_subscriptions")
-      .upsert(
-        {
-          user_id: session.user.id,
-          token,
-          platform: "web",
-          updated_at: new Date().toISOString()
-        },
-        { onConflict: "user_id,token" }
+      const registration = await navigator.serviceWorker.register(
+        "/firebase-messaging-sw.js"
       );
 
-    if (error) throw error;
+      const messaging = getMessaging(firebaseApp);
 
-    setNotificationsEnabled(true);
-    setMessage("Notifiche attivate correttamente!");
-  } catch (error) {
-    setMessage(error.message || "Errore durante l'attivazione.");
-  } finally {
-    setNotificationLoading(false);
+      const token = await getToken(messaging, {
+        vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY,
+        serviceWorkerRegistration: registration
+      });
+
+      if (!token) {
+        throw new Error("Non è stato possibile registrare il dispositivo.");
+      }
+
+      const { error } = await supabase
+        .from("push_subscriptions")
+        .upsert(
+          {
+            user_id: session.user.id,
+            token,
+            platform: "web",
+            updated_at: new Date().toISOString()
+          },
+          { onConflict: "user_id,token" }
+        );
+
+      if (error) throw error;
+
+      setNotificationsEnabled(true);
+      setMessage("Notifiche attivate correttamente!");
+
+    } catch (error) {
+      setMessage(error.message || "Errore durante l'attivazione.");
+    } finally {
+      setNotificationLoading(false);
+    }
   }
-}
+
   async function logout() {
     const { error } = await supabase.auth.signOut();
     if (error) setMessage(error.message);
@@ -724,25 +728,25 @@ useEffect(() => {
         </div>
 
         {session && (
-  <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-    <button
-      className="login-btn"
-      onClick={enableNotifications}
-      disabled={notificationLoading || notificationsEnabled}
-    >
-      <Bell size={17} />
-      {notificationLoading
-        ? "Attendi..."
-        : notificationsEnabled
-          ? "Notifiche attive"
-          : "Attiva notifiche"}
-    </button>
+          <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+            <button
+              className="login-btn"
+              onClick={enableNotifications}
+              disabled={notificationLoading || notificationsEnabled}
+            >
+              <Bell size={17} />
+              {notificationLoading
+                ? "Attendi..."
+                : notificationsEnabled
+                  ? "Notifiche attive"
+                  : "Attiva notifiche"}
+            </button>
 
-    <button className="login-btn" onClick={logout}>
-      <LogOut size={16} /> Esci
-    </button>
-  </div>
-)}
+            <button className="login-btn" onClick={logout}>
+              <LogOut size={16} /> Esci
+            </button>
+          </div>
+        )}
       </header>
 
       {!session ? (
@@ -962,23 +966,22 @@ useEffect(() => {
                     />
                     {play.likeCount}
                   </button>
-                  
-{isAdmin && (
-  <button
-    className="login-btn"
-    onClick={() => deletePlay(play)}
-    style={{
-      marginTop: "12px",
-      background: "#b42318",
-      color: "#ffffff",
-      border: "none",
-      display: "block"
-    }}
-  >
-    ELIMINA GIOCATA
-  </button>
-)}
 
+                  {isAdmin && (
+                    <button
+                      className="login-btn"
+                      onClick={() => deletePlay(play)}
+                      style={{
+                        marginTop: "12px",
+                        background: "#b42318",
+                        color: "#ffffff",
+                        border: "none",
+                        display: "block"
+                      }}
+                    >
+                      ELIMINA GIOCATA
+                    </button>
+                  )}
                 </article>
               ))}
             </div>
@@ -1214,6 +1217,7 @@ useEffect(() => {
     </div>
   );
 }
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
@@ -1224,4 +1228,5 @@ if ("serviceWorker" in navigator) {
       );
   });
 }
+
 createRoot(document.getElementById("root")).render(<App />);
