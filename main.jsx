@@ -899,6 +899,15 @@ function App() {
                     placeholder="Scrivi un commento sulla giocata..."
                   />
                 </label>
+                <label>
+  Link della giocata (facoltativo)
+  <input
+    type="url"
+    value={playUrl}
+    onChange={e => setPlayUrl(e.target.value)}
+    placeholder="Incolla il link Sportium"
+  />
+</label>
 
                 <button
                   className="primary-btn"
