@@ -576,3 +576,7 @@ footer small {
     gap: 8px 14px;
   }
 }
+.play-description {
+  color: #ffffff !important;
+  font-weight: 500;
+}
