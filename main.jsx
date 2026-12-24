@@ -534,6 +534,7 @@ play_url: playUrl.trim() || null
 
       setSelectedImage(null);
       setDescription("");
+      setPlayUrl("");
       e.target.reset();
       setMessage("Giocata pubblicata correttamente!");
       await loadPlays();
