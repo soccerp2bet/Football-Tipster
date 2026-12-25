@@ -537,7 +537,7 @@ play_url: playUrl.trim() || null
         const { error: notificationError } =
           await supabase.functions.invoke("send-play-notification", {
             body: {
-              title: "⚽ Nuova giocata su Football Tipster",
+              title: `⚽ Nuova giocata di ${tipsterName}`,
               body: description.trim()
                 ? description.trim()
                 : "È stata pubblicata una nuova giocata!",
