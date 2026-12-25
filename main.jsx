@@ -948,6 +948,30 @@ play_url: playUrl.trim() || null
                   className="feature-card"
                   key={play.id}
                 >
+                  <div style={{
+  display: "flex",
+  alignItems: "center",
+  gap: "10px",
+  marginBottom: "12px"
+}}>
+  <img
+    src={
+      play.author?.username === "P2BET23"
+        ? "/file_0000000038949210b6b2ffb1eecf4da0.webp"
+        : play.author?.username === "Bomber Card"
+        ? "/IMG-20261225-WA0050.jpg"
+        : ""
+    }
+    alt=""
+    style={{
+      width: "44px",
+      height: "44px",
+      borderRadius: "50%",
+      objectFit: "cover"
+    }}
+  />
+  <strong>{play.author?.username || "Tipster"}</strong>
+</div>
                   {play.imageUrl ? (
                     <img
                       src={play.imageUrl}
