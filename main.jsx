@@ -455,6 +455,7 @@ function App() {
 
         return {
           ...play,
+          author: authorsById[play.user_id] || null,
           imageUrl: imageData?.signedUrl || null,
           likeCount: playLikes.length,
           liked: playLikes.some(
