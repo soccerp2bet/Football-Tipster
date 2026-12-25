@@ -430,7 +430,18 @@ function App() {
     }
 
     const currentUser = session?.user?.id;
+        const authorIds = [...new Set(
+      (data || []).map(play => play.user_id).filter(Boolean)
+    )];
 
+    const { data: authors } = await supabase
+      .from("profiles")
+      .select("id,username")
+      .in("id", authorIds);
+
+    const authorsById = Object.fromEntries(
+      (authors || []).map(author => [author.id, author])
+    );
     const prepared = await Promise.all(
       (data || []).map(async play => {
         const { data: imageData } = await supabase
