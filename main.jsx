@@ -526,7 +526,13 @@ play_url: playUrl.trim() || null
         await supabase.storage.from("giocate").remove([path]);
         throw insertError;
       }
+            const { data: authorProfile } = await supabase
+        .from("profiles")
+        .select("username")
+        .eq("id", session.user.id)
+        .maybeSingle();
 
+      const tipsterName = authorProfile?.username || "Tipster";
       try {
         const { error: notificationError } =
           await supabase.functions.invoke("send-play-notification", {
