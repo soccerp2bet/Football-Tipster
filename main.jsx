@@ -8,7 +8,11 @@ import {
   Upload,
   Users,
   RefreshCw,
-  Bell
+  Bell,
+  Home,
+  Trophy,
+  UsersRound,
+  UserRound
 } from "lucide-react";
 
 import { initializeApp } from "firebase/app";
@@ -40,6 +44,7 @@ const firebaseApp = initializeApp(firebaseConfig);
 
 function App() {
   const [session, setSession] = useState(null);
+  const [activeTab, setActiveTab] = useState("home");
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -724,6 +729,11 @@ play_url: playUrl.trim() || null
     if (error) setMessage(error.message);
   }
 
+  function navigateTo(tab, targetId) {
+    setActiveTab(tab);
+    document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function formatDate(date) {
     return new Date(date).toLocaleString("it-IT", {
       dateStyle: "short",
@@ -733,7 +743,7 @@ play_url: playUrl.trim() || null
 
   return (
     <div className="app-shell">
-      <header className="topbar">
+      <header className="topbar" id="profile">
         <div className="brand">
           <div className="brand-mark">
             <Shield size={25} />
@@ -855,7 +865,7 @@ play_url: playUrl.trim() || null
         </main>
       ) : (
         <main>
-          <section className="hero">
+          <section className="hero" id="home">
             <img
               className="hero-football-image"
               src="/file_00000000b56892108fbbbf186e8c501d.png"
@@ -875,7 +885,7 @@ play_url: playUrl.trim() || null
             <p>Benvenuto su Football Tipster.</p>
           </section>
 
-          <section className="section">
+          <section className="section" id="tipster">
             <div className="section-heading">
               <div>
                 <div className="eyebrow">AREA RISERVATA</div>
@@ -1207,7 +1217,7 @@ play_url: playUrl.trim() || null
       )}
 
       <footer className="site-footer">
-        <div className="tipster-invitation">
+        <div className="tipster-invitation" id="community">
           <div className="eyebrow">COLLABORA CON NOI</div>
 
           <h2>
@@ -1292,6 +1302,23 @@ play_url: playUrl.trim() || null
           Accesso riservato ai maggiorenni. Contenuti informativi.
         </small>
       </footer>
+
+      {session && (
+        <nav className="bottom-nav" aria-label="Navigazione principale">
+          <button className={activeTab === "home" ? "active" : ""} onClick={() => navigateTo("home", "home")}>
+            <Home size={20} /><span>Home</span>
+          </button>
+          <button className={activeTab === "tipster" ? "active" : ""} onClick={() => navigateTo("tipster", "tipster")}>
+            <Trophy size={20} /><span>Tipster</span>
+          </button>
+          <button className={activeTab === "community" ? "active" : ""} onClick={() => navigateTo("community", "community")}>
+            <UsersRound size={20} /><span>Community</span>
+          </button>
+          <button className={activeTab === "profile" ? "active" : ""} onClick={() => navigateTo("profile", "profile")}>
+            <UserRound size={20} /><span>Profilo</span>
+          </button>
+        </nav>
+      )}
     </div>
   );
 }
