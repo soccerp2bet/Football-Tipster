@@ -743,7 +743,7 @@ play_url: playUrl.trim() || null
 
   return (
     <div className="app-shell">
-      <header className="topbar" id="profile">
+      <header className="topbar">
         <div className="brand">
           <div className="brand-mark">
             <Shield size={25} />
@@ -885,7 +885,34 @@ play_url: playUrl.trim() || null
             <p>Benvenuto su Football Tipster.</p>
           </section>
 
-          <section className="section" id="tipster">
+          <section className="section" id="tipster-directory">
+            <div className="section-heading">
+              <div>
+                <div className="eyebrow">PROFILI ATTIVI</div>
+                <h2>I nostri tipster</h2>
+              </div>
+            </div>
+            <div className="tipster-directory">
+              {[...new Map(plays.filter(play => play.author?.username).map(play => [play.user_id, play.author])).values()].length === 0 ? (
+                <article className="feature-card">
+                  <p>Non ci sono ancora tipster con giocate pubblicate.</p>
+                </article>
+              ) : (
+                [...new Map(plays.filter(play => play.author?.username).map(play => [play.user_id, play.author])).entries()].map(([userId, author]) => (
+                  <article className="feature-card tipster-profile-card" key={userId}>
+                    <div className="tipster-avatar"><Trophy size={22} /></div>
+                    <div>
+                      <strong>{author.username}</strong>
+                      <p>Tipster Football Tipster</p>
+                      <span>{plays.filter(play => play.user_id === userId).length} giocate pubblicate</span>
+                    </div>
+                  </article>
+                ))
+              )}
+            </div>
+          </section>
+
+          <section className="section" id="plays">
             <div className="section-heading">
               <div>
                 <div className="eyebrow">AREA RISERVATA</div>
@@ -1034,7 +1061,40 @@ play_url: playUrl.trim() || null
                     {play.likeCount}
                   </button>
 
-                  {isAdmin && (
+                  <section className="section" id="community-hub">
+            <div className="section-heading">
+              <div>
+                <div className="eyebrow">LA NOSTRA COMMUNITY</div>
+                <h2>Community</h2>
+              </div>
+              <UsersRound size={25} />
+            </div>
+            <article className="feature-card">
+              <h3>Segui i tuoi tipster preferiti</h3>
+              <p>Stiamo preparando la funzione per seguire i tipster, consultare i follower e ricevere aggiornamenti sulle nuove giocate.</p>
+              <p className="community-status">La funzione di follow sarà attivata dopo la configurazione sicura del database.</p>
+            </article>
+          </section>
+
+          <section className="section" id="profile-details">
+            <div className="section-heading">
+              <div>
+                <div className="eyebrow">IL TUO ACCOUNT</div>
+                <h2>Profilo</h2>
+              </div>
+              <UserRound size={25} />
+            </div>
+            <article className="feature-card profile-card">
+              <p><strong>Email</strong><span>{session?.user?.email || "—"}</span></p>
+              <p><strong>Ruolo</strong><span>{isAdmin ? "Amministratore" : isExpert ? "Tipster approvato" : "Utente"}</span></p>
+              <p><strong>Notifiche</strong><span>{notificationsEnabled ? "Attive su questo dispositivo" : "Non attive"}</span></p>
+              <button className="login-btn" onClick={enableNotifications} disabled={notificationLoading || notificationsEnabled}>
+                <Bell size={17} /> {notificationsEnabled ? "Notifiche attive" : "Attiva notifiche"}
+              </button>
+            </article>
+          </section>
+
+          {isAdmin && (
                     <button
                       className="login-btn"
                       onClick={() => deletePlay(play)}
@@ -1076,7 +1136,7 @@ play_url: playUrl.trim() || null
           </section>
 
           {isAdmin && (
-            <section className="section">
+            <section className="section" id="admin-panel">
               <div className="section-heading">
                 <div>
                   <div className="eyebrow">
@@ -1217,7 +1277,7 @@ play_url: playUrl.trim() || null
       )}
 
       <footer className="site-footer">
-        <div className="tipster-invitation" id="community">
+        <div className="tipster-invitation">
           <div className="eyebrow">COLLABORA CON NOI</div>
 
           <h2>
@@ -1308,13 +1368,13 @@ play_url: playUrl.trim() || null
           <button className={activeTab === "home" ? "active" : ""} onClick={() => navigateTo("home", "home")}>
             <Home size={20} /><span>Home</span>
           </button>
-          <button className={activeTab === "tipster" ? "active" : ""} onClick={() => navigateTo("tipster", "tipster")}>
+          <button className={activeTab === "tipster" ? "active" : ""} onClick={() => navigateTo("tipster", "tipster-directory")}>
             <Trophy size={20} /><span>Tipster</span>
           </button>
-          <button className={activeTab === "community" ? "active" : ""} onClick={() => navigateTo("community", "community")}>
+          <button className={activeTab === "community" ? "active" : ""} onClick={() => navigateTo("community", "community-hub")}>
             <UsersRound size={20} /><span>Community</span>
           </button>
-          <button className={activeTab === "profile" ? "active" : ""} onClick={() => navigateTo("profile", "profile")}>
+          <button className={activeTab === "profile" ? "active" : ""} onClick={() => navigateTo("profile", "profile-details")}>
             <UserRound size={20} /><span>Profilo</span>
           </button>
         </nav>
