@@ -729,9 +729,9 @@ play_url: playUrl.trim() || null
     if (error) setMessage(error.message);
   }
 
-  function navigateTo(tab, targetId) {
+  function navigateTo(tab) {
     setActiveTab(tab);
-    document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function formatDate(date) {
@@ -865,7 +865,7 @@ play_url: playUrl.trim() || null
         </main>
       ) : (
         <main>
-          <section className="hero" id="home">
+          <section className="hero" id="home" style={{ display: activeTab === "home" ? "block" : "none" }}>
             <img
               className="hero-football-image"
               src="/file_00000000b56892108fbbbf186e8c501d.png"
@@ -885,7 +885,7 @@ play_url: playUrl.trim() || null
             <p>Benvenuto su Football Tipster.</p>
           </section>
 
-          <section className="section" id="tipster-directory">
+          <section className="section" id="tipster-directory" style={{ display: activeTab === "tipster" ? "block" : "none" }}>
             <div className="section-heading">
               <div>
                 <div className="eyebrow">PROFILI ATTIVI</div>
@@ -912,7 +912,7 @@ play_url: playUrl.trim() || null
             </div>
           </section>
 
-          <section className="section" id="plays">
+          <section className="section" id="plays" style={{ display: activeTab === "home" ? "block" : "none" }}>
             <div className="section-heading">
               <div>
                 <div className="eyebrow">AREA RISERVATA</div>
@@ -1061,7 +1061,7 @@ play_url: playUrl.trim() || null
                     {play.likeCount}
                   </button>
 
-                  <section className="section" id="community-hub">
+                  <section className="section" id="community-hub" style={{ display: activeTab === "community" ? "block" : "none" }}>
             <div className="section-heading">
               <div>
                 <div className="eyebrow">LA NOSTRA COMMUNITY</div>
@@ -1076,7 +1076,7 @@ play_url: playUrl.trim() || null
             </article>
           </section>
 
-          <section className="section" id="profile-details">
+          <section className="section" id="profile-details" style={{ display: activeTab === "profile" ? "block" : "none" }}>
             <div className="section-heading">
               <div>
                 <div className="eyebrow">IL TUO ACCOUNT</div>
@@ -1136,7 +1136,7 @@ play_url: playUrl.trim() || null
           </section>
 
           {isAdmin && (
-            <section className="section" id="admin-panel">
+            <section className="section" id="admin-panel" style={{ display: activeTab === "profile" ? "block" : "none" }}>
               <div className="section-heading">
                 <div>
                   <div className="eyebrow">
@@ -1365,16 +1365,16 @@ play_url: playUrl.trim() || null
 
       {session && (
         <nav className="bottom-nav" aria-label="Navigazione principale">
-          <button className={activeTab === "home" ? "active" : ""} onClick={() => navigateTo("home", "home")}>
+          <button className={activeTab === "home" ? "active" : ""} onClick={() => navigateTo("home")}>
             <Home size={20} /><span>Home</span>
           </button>
-          <button className={activeTab === "tipster" ? "active" : ""} onClick={() => navigateTo("tipster", "tipster-directory")}>
+          <button className={activeTab === "tipster" ? "active" : ""} onClick={() => navigateTo("tipster")}>
             <Trophy size={20} /><span>Tipster</span>
           </button>
-          <button className={activeTab === "community" ? "active" : ""} onClick={() => navigateTo("community", "community-hub")}>
+          <button className={activeTab === "community" ? "active" : ""} onClick={() => navigateTo("community")}>
             <UsersRound size={20} /><span>Community</span>
           </button>
-          <button className={activeTab === "profile" ? "active" : ""} onClick={() => navigateTo("profile", "profile-details")}>
+          <button className={activeTab === "profile" ? "active" : ""} onClick={() => navigateTo("profile")}>
             <UserRound size={20} /><span>Profilo</span>
           </button>
         </nav>
