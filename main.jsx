@@ -1087,7 +1087,7 @@ play_url: playUrl.trim() || null
 
             <button type="button" className="switch-mode"
               onClick={() => {
-                setMode(mode === "register" ? "login" : "register");
+                setMode(mode === "register" ? "login" : mode === "forgot" ? "login" : "register");
                 setMessage("");
               }}>
               {mode === "register"
