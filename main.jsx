@@ -8,7 +8,11 @@ import {
   Upload,
   Users,
   RefreshCw,
-  Bell
+  Bell,
+  Home,
+  Trophy,
+  UsersRound,
+  UserRound
 } from "lucide-react";
 
 import { initializeApp } from "firebase/app";
@@ -40,6 +44,7 @@ const firebaseApp = initializeApp(firebaseConfig);
 
 function App() {
   const [session, setSession] = useState(null);
+  const [activeTab, setActiveTab] = useState("home");
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -64,6 +69,11 @@ function App() {
 
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const [notificationLoading, setNotificationLoading] = useState(false);
+  const [approvedTipsters, setApprovedTipsters] = useState([]);
+  const [followedTipsterIds, setFollowedTipsterIds] = useState([]);
+  const [followCounts, setFollowCounts] = useState({});
+  const [followerLists, setFollowerLists] = useState({});
+  const [loadingTipsters, setLoadingTipsters] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -84,6 +94,7 @@ function App() {
       loadAccount();
       loadPlays();
       loadMyTipsterRequest();
+      loadCommunityData();
     } else {
       setIsAdmin(false);
       setIsExpert(false);
@@ -93,6 +104,10 @@ function App() {
       setTipsterRequests([]);
       setMyTipsterRequest(null);
       setShowRequests(false);
+      setApprovedTipsters([]);
+      setFollowedTipsterIds([]);
+      setFollowCounts({});
+      setFollowerLists({});
     }
   }, [session]);
 
@@ -407,6 +422,172 @@ function App() {
 
     await loadTipsterRequests();
     await loadUsers();
+  }
+
+  async function loadCommunityData() {
+    if (!session?.user?.id) return;
+
+    setLoadingTipsters(true);
+    setMessage("");
+
+    const { data: tipsters, error: tipsterError } = await supabase
+      .from("profiles")
+      .select("id, username, bio, specialty, expert_approved, role, expert_status")
+      .eq("role", "expert")
+      .eq("expert_approved", true)
+      .order("username", { ascending: true });
+
+    if (tipsterError) {
+      setMessage("Errore caricamento tipster: " + tipsterError.message);
+      setLoadingTipsters(false);
+      return;
+    }
+
+    const activeTipsters = (tipsters || []).filter(
+      tipster => (tipster.expert_status || "").toLowerCase() !== "suspended"
+    );
+
+    // Aggiunge il profilo dell'amministratore corrente senza cambiarne il ruolo.
+    const { data: ownProfile, error: ownProfileError } = await supabase
+      .from("profiles")
+      .select("id, username, bio, specialty, expert_approved, role, expert_status")
+      .eq("id", session.user.id)
+      .maybeSingle();
+
+    if (ownProfileError) {
+      setMessage("Errore caricamento profilo personale: " + ownProfileError.message);
+      setLoadingTipsters(false);
+      return;
+    }
+
+    if (
+      ownProfile?.role === "admin" &&
+      ownProfile.expert_approved === true &&
+      !activeTipsters.some(item => item.id === ownProfile.id)
+    ) {
+      activeTipsters.push(ownProfile);
+    }
+
+    // Mostra subito i profili: un eventuale errore sui follow non deve
+    // nascondere l'elenco dei tipster.
+    setApprovedTipsters(activeTipsters);
+
+    const { data: follows, error: followsError } = await supabase
+      .from("tipster_follows")
+      .select("follower_id, tipster_id");
+
+    if (followsError) {
+      setFollowCounts({});
+      setFollowedTipsterIds([]);
+      setFollowerLists({});
+      setMessage("Tipster caricati. Errore nel caricamento dei follow: " + followsError.message);
+      setLoadingTipsters(false);
+      return;
+    }
+
+    const counts = {};
+    (follows || []).forEach(follow => {
+      counts[follow.tipster_id] = (counts[follow.tipster_id] || 0) + 1;
+    });
+
+    setFollowedTipsterIds(
+      (follows || [])
+        .filter(follow => follow.follower_id === session.user.id)
+        .map(follow => follow.tipster_id)
+    );
+    setFollowCounts(counts);
+    setLoadingTipsters(false);
+  }
+
+  async function toggleTipsterFollow(tipsterId) {
+    if (!session?.user?.id) return;
+
+    const isFollowing = followedTipsterIds.includes(tipsterId);
+
+    if (isFollowing) {
+      const { error } = await supabase
+        .from("tipster_follows")
+        .delete()
+        .eq("follower_id", session.user.id)
+        .eq("tipster_id", tipsterId);
+
+      if (error) {
+        setMessage("Errore nel rimuovere il follow: " + error.message);
+        return;
+      }
+
+      setFollowedTipsterIds(current => current.filter(id => id !== tipsterId));
+      setFollowCounts(current => ({
+        ...current,
+        [tipsterId]: Math.max(0, (current[tipsterId] || 0) - 1)
+      }));
+      setFollowerLists(current => {
+        const updated = { ...current };
+        delete updated[tipsterId];
+        return updated;
+      });
+      return;
+    }
+
+    const { error } = await supabase
+      .from("tipster_follows")
+      .insert({
+        follower_id: session.user.id,
+        tipster_id: tipsterId
+      });
+
+    if (error) {
+      setMessage("Errore nel seguire il tipster: " + error.message);
+      return;
+    }
+
+    setFollowedTipsterIds(current => [...current, tipsterId]);
+    setFollowCounts(current => ({
+      ...current,
+      [tipsterId]: (current[tipsterId] || 0) + 1
+    }));
+  }
+
+  async function toggleFollowerList(tipsterId) {
+    if (followerLists[tipsterId]) {
+      setFollowerLists(current => {
+        const updated = { ...current };
+        delete updated[tipsterId];
+        return updated;
+      });
+      return;
+    }
+
+    const { data: follows, error } = await supabase
+      .from("tipster_follows")
+      .select("follower_id")
+      .eq("tipster_id", tipsterId);
+
+    if (error) {
+      setMessage("Errore caricamento follower: " + error.message);
+      return;
+    }
+
+    const followerIds = (follows || []).map(item => item.follower_id);
+    if (followerIds.length === 0) {
+      setFollowerLists(current => ({ ...current, [tipsterId]: [] }));
+      return;
+    }
+
+    const { data: profiles, error: profilesError } = await supabase
+      .from("profiles")
+      .select("id, username")
+      .in("id", followerIds);
+
+    if (profilesError) {
+      setMessage("Errore caricamento profili follower: " + profilesError.message);
+      return;
+    }
+
+    setFollowerLists(current => ({
+      ...current,
+      [tipsterId]: profiles || []
+    }));
   }
 
   async function loadPlays() {
@@ -724,6 +905,11 @@ play_url: playUrl.trim() || null
     if (error) setMessage(error.message);
   }
 
+  function navigateTo(tab) {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function formatDate(date) {
     return new Date(date).toLocaleString("it-IT", {
       dateStyle: "short",
@@ -855,7 +1041,7 @@ play_url: playUrl.trim() || null
         </main>
       ) : (
         <main>
-          <section className="hero">
+          <section className="hero" id="home" style={{ display: activeTab === "home" ? "block" : "none" }}>
             <img
               className="hero-football-image"
               src="/file_00000000b56892108fbbbf186e8c501d.png"
@@ -875,7 +1061,51 @@ play_url: playUrl.trim() || null
             <p>Benvenuto su Football Tipster.</p>
           </section>
 
-          <section className="section">
+          <section className="section" id="tipster-directory" style={{ display: activeTab === "tipster" ? "block" : "none" }}>
+            <div className="section-heading">
+              <div>
+                <div className="eyebrow">PROFILI ATTIVI</div>
+                <h2>I nostri tipster</h2>
+              </div>
+            </div>
+            <div className="tipster-directory">
+              {approvedTipsters.length === 0 ? (
+                <article className="feature-card">
+                  <p>Non ci sono ancora tipster approvati.</p>
+                </article>
+              ) : (
+                approvedTipsters.map(tipster => (
+                  <article className="feature-card tipster-profile-card" key={tipster.id}>
+                    <img
+                      src={
+                        tipster.username === "P2BET23"
+                          ? "/file_0000000038949210b6b2ffb1eecf4da0.webp"
+                          : tipster.username === "Bomber Card"
+                            ? "/IMG-20261225-WA0050.jpg"
+                            : ""
+                      }
+                      alt={tipster.username || "Foto tipster"}
+                      className="tipster-avatar"
+                      style={{
+                        width: "80px",
+                        height: "80px",
+                        minWidth: "80px",
+                        borderRadius: "50%",
+                        objectFit: "cover"
+                      }}
+                    />
+                    <div>
+                      <strong>{tipster.username || "Tipster"}</strong>
+                      <p>{tipster.specialty || "Tipster Football Tipster"}</p>
+                      <span>{plays.filter(play => play.user_id === tipster.id).length} giocate pubblicate</span>
+                    </div>
+                  </article>
+                ))
+              )}
+            </div>
+          </section>
+
+          <section className="section" id="plays" style={{ display: activeTab === "home" ? "block" : "none" }}>
             <div className="section-heading">
               <div>
                 <div className="eyebrow">AREA RISERVATA</div>
@@ -1024,7 +1254,7 @@ play_url: playUrl.trim() || null
                     {play.likeCount}
                   </button>
 
-                  {isAdmin && (
+          {isAdmin && (
                     <button
                       className="login-btn"
                       onClick={() => deletePlay(play)}
@@ -1065,8 +1295,124 @@ play_url: playUrl.trim() || null
             </div>
           </section>
 
+          <section className="section" id="community-hub" style={{ display: activeTab === "community" ? "block" : "none" }}>
+            <div className="section-heading">
+              <div>
+                <div className="eyebrow">LA NOSTRA COMMUNITY</div>
+                <h2>Community</h2>
+              </div>
+              <UsersRound size={25} />
+            </div>
+
+            <div className="section-heading">
+              <div>
+                <h3>Tipster approvati</h3>
+                <p>Puoi seguire soltanto i tipster approvati dall'amministratore.</p>
+              </div>
+              <button className="login-btn" onClick={loadCommunityData} disabled={loadingTipsters}>
+                <RefreshCw size={15} /> Aggiorna
+              </button>
+            </div>
+
+            {loadingTipsters ? (
+              <p>Caricamento tipster...</p>
+            ) : approvedTipsters.length === 0 ? (
+              <article className="feature-card">
+                <p>Non ci sono ancora tipster approvati disponibili.</p>
+              </article>
+            ) : (
+              <div className="tipster-directory">
+                {approvedTipsters.map(tipster => (
+                  <article className="feature-card tipster-profile-card" key={tipster.id}>
+                    <img
+                      src={
+                        tipster.username === "P2BET23"
+                          ? "/file_0000000038949210b6b2ffb1eecf4da0.webp"
+                          : tipster.username === "Bomber Card"
+                            ? "/IMG-20261225-WA0050.jpg"
+                            : ""
+                      }
+                      alt={tipster.username || "Foto tipster"}
+                      className="tipster-avatar"
+                      style={{
+                        width: "80px",
+                        height: "80px",
+                        minWidth: "80px",
+                        borderRadius: "50%",
+                        objectFit: "cover"
+                      }}
+                    />
+                    <div>
+                      <strong>{tipster.username || "Tipster"}</strong>
+                      <p>{tipster.specialty || "Tipster Football Tipster"}</p>
+                      {tipster.bio && <p>{tipster.bio}</p>}
+                      <span>{followCounts[tipster.id] || 0} follower</span>
+                      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "10px" }}>
+                        {tipster.id !== session?.user?.id && (
+                          <button className="primary-btn" onClick={() => toggleTipsterFollow(tipster.id)}>
+                            {followedTipsterIds.includes(tipster.id) ? "Segui già · Smetti di seguire" : "Segui"}
+                          </button>
+                        )}
+                        <button className="login-btn" onClick={() => toggleFollowerList(tipster.id)}>
+                          {followerLists[tipster.id] ? "Nascondi follower" : "Vedi follower"}
+                        </button>
+                      </div>
+                      {followerLists[tipster.id] && (
+                        <div style={{ marginTop: "10px" }}>
+                          <strong>Follower</strong>
+                          {followerLists[tipster.id].length === 0 ? (
+                            <p>Ancora nessun follower.</p>
+                          ) : (
+                            followerLists[tipster.id].map(follower => (
+                              <p key={follower.id}>{follower.username || "Utente"}</p>
+                            ))
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            <div className="section-heading" style={{ marginTop: "24px" }}>
+              <h3>I tipster che segui</h3>
+            </div>
+            {approvedTipsters.filter(tipster => followedTipsterIds.includes(tipster.id)).length === 0 ? (
+              <article className="feature-card">
+                <p>Non stai ancora seguendo nessun tipster.</p>
+              </article>
+            ) : (
+              approvedTipsters.filter(tipster => followedTipsterIds.includes(tipster.id)).map(tipster => (
+                <article className="feature-card" key={tipster.id}>
+                  <strong>{tipster.username || "Tipster"}</strong>
+                  <p>{followCounts[tipster.id] || 0} follower</p>
+                  <button className="login-btn" onClick={() => toggleTipsterFollow(tipster.id)}>Smetti di seguire</button>
+                </article>
+              ))
+            )}
+          </section>
+
+          <section className="section" id="profile-details" style={{ display: activeTab === "profile" ? "block" : "none" }}>
+            <div className="section-heading">
+              <div>
+                <div className="eyebrow">IL TUO ACCOUNT</div>
+                <h2>Profilo</h2>
+              </div>
+              <UserRound size={25} />
+            </div>
+            <article className="feature-card profile-card">
+              <p><strong>Email</strong><span>{session?.user?.email || "—"}</span></p>
+              <p><strong>Ruolo</strong><span>{isAdmin ? "Amministratore" : isExpert ? "Tipster approvato" : "Utente"}</span></p>
+              <p><strong>Notifiche</strong><span>{notificationsEnabled ? "Attive su questo dispositivo" : "Non attive"}</span></p>
+              <button className="login-btn" onClick={enableNotifications} disabled={notificationLoading || notificationsEnabled}>
+                <Bell size={17} /> {notificationsEnabled ? "Notifiche attive" : "Attiva notifiche"}
+              </button>
+            </article>
+          </section>
+
           {isAdmin && (
-            <section className="section">
+            <section className="section" id="admin-panel" style={{ display: activeTab === "profile" ? "block" : "none" }}>
               <div className="section-heading">
                 <div>
                   <div className="eyebrow">
@@ -1292,6 +1638,23 @@ play_url: playUrl.trim() || null
           Accesso riservato ai maggiorenni. Contenuti informativi.
         </small>
       </footer>
+
+      {session && (
+        <nav className="bottom-nav" aria-label="Navigazione principale">
+          <button className={activeTab === "home" ? "active" : ""} onClick={() => navigateTo("home")}>
+            <Home size={20} /><span>Home</span>
+          </button>
+          <button className={activeTab === "tipster" ? "active" : ""} onClick={() => navigateTo("tipster")}>
+            <Trophy size={20} /><span>Tipster</span>
+          </button>
+          <button className={activeTab === "community" ? "active" : ""} onClick={() => navigateTo("community")}>
+            <UsersRound size={20} /><span>Community</span>
+          </button>
+          <button className={activeTab === "profile" ? "active" : ""} onClick={() => navigateTo("profile")}>
+            <UserRound size={20} /><span>Profilo</span>
+          </button>
+        </nav>
+      )}
     </div>
   );
 }
