@@ -1076,7 +1076,24 @@ play_url: playUrl.trim() || null
               ) : (
                 approvedTipsters.map(tipster => (
                   <article className="feature-card tipster-profile-card" key={tipster.id}>
-                    <div className="tipster-avatar"><Trophy size={22} /></div>
+                    <img
+                      src={
+                        tipster.username === "P2BET23"
+                          ? "/file_0000000038949210b6b2ffb1eecf4da0.webp"
+                          : tipster.username === "Bomber Card"
+                            ? "/IMG-20261225-WA0050.jpg"
+                            : ""
+                      }
+                      alt={tipster.username || "Foto tipster"}
+                      className="tipster-avatar"
+                      style={{
+                        width: "80px",
+                        height: "80px",
+                        minWidth: "80px",
+                        borderRadius: "50%",
+                        objectFit: "cover"
+                      }}
+                    />
                     <div>
                       <strong>{tipster.username || "Tipster"}</strong>
                       <p>{tipster.specialty || "Tipster Football Tipster"}</p>
@@ -1307,7 +1324,24 @@ play_url: playUrl.trim() || null
               <div className="tipster-directory">
                 {approvedTipsters.map(tipster => (
                   <article className="feature-card tipster-profile-card" key={tipster.id}>
-                    <div className="tipster-avatar"><Trophy size={22} /></div>
+                    <img
+                      src={
+                        tipster.username === "P2BET23"
+                          ? "/file_0000000038949210b6b2ffb1eecf4da0.webp"
+                          : tipster.username === "Bomber Card"
+                            ? "/IMG-20261225-WA0050.jpg"
+                            : ""
+                      }
+                      alt={tipster.username || "Foto tipster"}
+                      className="tipster-avatar"
+                      style={{
+                        width: "80px",
+                        height: "80px",
+                        minWidth: "80px",
+                        borderRadius: "50%",
+                        objectFit: "cover"
+                      }}
+                    />
                     <div>
                       <strong>{tipster.username || "Tipster"}</strong>
                       <p>{tipster.specialty || "Tipster Football Tipster"}</p>
