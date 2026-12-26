@@ -51,6 +51,8 @@ function App() {
   const [birthDate, setBirthDate] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [isExpert, setIsExpert] = useState(false);
@@ -81,7 +83,8 @@ function App() {
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, currentSession) => {
+      (event, currentSession) => {
+        if (event === "PASSWORD_RECOVERY") setRecoveryMode(true);
         setSession(currentSession);
       }
     );
@@ -219,6 +222,15 @@ function App() {
     setLoading(true);
 
     try {
+      if (mode === "forgot") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin
+        });
+        if (error) throw error;
+        setMessage("Se l'indirizzo è registrato, riceverai un'email con il link per reimpostare la password.");
+        return;
+      }
+
       if (mode === "register") {
         if (!isAdult(birthDate)) {
           setMessage("Registrazione riservata ai maggiorenni (+18).");
@@ -255,6 +267,27 @@ function App() {
       }
     } catch (error) {
       setMessage(error.message || "Si è verificato un errore.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function updateRecoveredPassword(e) {
+    e.preventDefault();
+    setMessage("");
+    if (newPassword.length < 8) {
+      setMessage("La nuova password deve contenere almeno 8 caratteri.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+      setRecoveryMode(false);
+      setNewPassword("");
+      setMessage("Password aggiornata correttamente.");
+    } catch (error) {
+      setMessage(error.message || "Non è stato possibile aggiornare la password.");
     } finally {
       setLoading(false);
     }
@@ -957,7 +990,27 @@ play_url: playUrl.trim() || null
         )}
       </header>
 
-      {!session ? (
+      {recoveryMode ? (
+        <main className="auth-area">
+          <section className="auth-card">
+            <div className="eyebrow">FOOTBALL TIPSTER</div>
+            <h1>Nuova password</h1>
+            <p>Scegli una nuova password per il tuo account.</p>
+            <form onSubmit={updateRecoveredPassword}>
+              <label>
+                Nuova password
+                <input type="password" value={newPassword}
+                  onChange={e => setNewPassword(e.target.value)}
+                  placeholder="Almeno 8 caratteri" minLength={8} required />
+              </label>
+              <button className="primary-btn auth-submit" disabled={loading}>
+                {loading ? "Attendi..." : "Salva nuova password"}
+              </button>
+            </form>
+            {message && <p className="auth-message">{message}</p>}
+          </section>
+        </main>
+      ) : !session ? (
         <main className="auth-area">
           <section className="auth-card">
             <div className="eyebrow">FOOTBALL TIPSTER</div>
@@ -998,17 +1051,14 @@ play_url: playUrl.trim() || null
                 />
               </label>
 
-              <label>
-                Password
-                <input
-                  type="password"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  placeholder="Almeno 8 caratteri"
-                  minLength={8}
-                  required
-                />
-              </label>
+              {mode !== "forgot" && (
+                <label>
+                  Password
+                  <input type="password" value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    placeholder="Almeno 8 caratteri" minLength={8} required />
+                </label>
+              )}
 
               <button
                 className="primary-btn auth-submit"
@@ -1018,7 +1068,9 @@ play_url: playUrl.trim() || null
                   ? "Attendi..."
                   : mode === "register"
                     ? "Registrati"
-                    : "Accedi"}
+                    : mode === "forgot"
+                      ? "Invia link di recupero"
+                      : "Accedi"}
               </button>
             </form>
 
@@ -1026,16 +1078,23 @@ play_url: playUrl.trim() || null
               <p className="auth-message">{message}</p>
             )}
 
-            <button
-              className="switch-mode"
+            {mode === "login" && (
+              <button type="button" className="switch-mode"
+                onClick={() => { setMode("forgot"); setMessage(""); }}>
+                Password dimenticata?
+              </button>
+            )}
+
+            <button type="button" className="switch-mode"
               onClick={() => {
-                setMode(mode === "register" ? "login" : "register");
+                setMode(mode === "register" ? "login" : mode === "forgot" ? "login" : "register");
                 setMessage("");
-              }}
-            >
+              }}>
               {mode === "register"
                 ? "Hai già un account? Accedi"
-                : "Non hai un account? Registrati"}
+                : mode === "forgot"
+                  ? "Torna ad Accedi"
+                  : "Non hai un account? Registrati"}
             </button>
           </section>
         </main>
