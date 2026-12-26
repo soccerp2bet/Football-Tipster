@@ -446,6 +446,39 @@ function App() {
       tipster => (tipster.expert_status || "").toLowerCase() !== "suspended"
     );
 
+    // Il profilo dell'amministratore principale compare come tipster,
+    // senza modificare il suo ruolo o i suoi privilegi amministrativi.
+    const { data: ownRoles, error: ownRolesError } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", session.user.id);
+
+    if (ownRolesError) {
+      setMessage("Errore controllo ruolo community: " + ownRolesError.message);
+      setLoadingTipsters(false);
+      return;
+    }
+
+    const isCurrentAdmin = (ownRoles || []).some(item => item.role === "admin");
+
+    if (isCurrentAdmin) {
+      const { data: ownProfile, error: ownProfileError } = await supabase
+        .from("profiles")
+        .select("id, username, bio, specialty, expert_approved, role, expert_status")
+        .eq("id", session.user.id)
+        .maybeSingle();
+
+      if (ownProfileError) {
+        setMessage("Errore caricamento profilo amministratore: " + ownProfileError.message);
+        setLoadingTipsters(false);
+        return;
+      }
+
+      if (ownProfile && !activeTipsters.some(item => item.id === ownProfile.id)) {
+        activeTipsters.push(ownProfile);
+      }
+    }
+
     const { data: follows, error: followsError } = await supabase
       .from("tipster_follows")
       .select("follower_id, tipster_id");
