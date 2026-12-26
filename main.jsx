@@ -428,6 +428,7 @@ function App() {
     if (!session?.user?.id) return;
 
     setLoadingTipsters(true);
+    setMessage("");
 
     const { data: tipsters, error: tipsterError } = await supabase
       .from("profiles")
@@ -446,45 +447,40 @@ function App() {
       tipster => (tipster.expert_status || "").toLowerCase() !== "suspended"
     );
 
-    // Il profilo dell'amministratore principale compare come tipster,
-    // senza modificare il suo ruolo o i suoi privilegi amministrativi.
-    const { data: ownRoles, error: ownRolesError } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", session.user.id);
+    // Aggiunge il profilo dell'amministratore corrente senza cambiarne il ruolo.
+    const { data: ownProfile, error: ownProfileError } = await supabase
+      .from("profiles")
+      .select("id, username, bio, specialty, expert_approved, role, expert_status")
+      .eq("id", session.user.id)
+      .maybeSingle();
 
-    if (ownRolesError) {
-      setMessage("Errore controllo ruolo community: " + ownRolesError.message);
+    if (ownProfileError) {
+      setMessage("Errore caricamento profilo personale: " + ownProfileError.message);
       setLoadingTipsters(false);
       return;
     }
 
-    const isCurrentAdmin = (ownRoles || []).some(item => item.role === "admin");
-
-    if (isCurrentAdmin) {
-      const { data: ownProfile, error: ownProfileError } = await supabase
-        .from("profiles")
-        .select("id, username, bio, specialty, expert_approved, role, expert_status")
-        .eq("id", session.user.id)
-        .maybeSingle();
-
-      if (ownProfileError) {
-        setMessage("Errore caricamento profilo amministratore: " + ownProfileError.message);
-        setLoadingTipsters(false);
-        return;
-      }
-
-      if (ownProfile && !activeTipsters.some(item => item.id === ownProfile.id)) {
-        activeTipsters.push(ownProfile);
-      }
+    if (
+      ownProfile?.role === "admin" &&
+      ownProfile.expert_approved === true &&
+      !activeTipsters.some(item => item.id === ownProfile.id)
+    ) {
+      activeTipsters.push(ownProfile);
     }
+
+    // Mostra subito i profili: un eventuale errore sui follow non deve
+    // nascondere l'elenco dei tipster.
+    setApprovedTipsters(activeTipsters);
 
     const { data: follows, error: followsError } = await supabase
       .from("tipster_follows")
       .select("follower_id, tipster_id");
 
     if (followsError) {
-      setMessage("Errore caricamento follow: " + followsError.message);
+      setFollowCounts({});
+      setFollowedTipsterIds([]);
+      setFollowerLists({});
+      setMessage("Tipster caricati. Errore nel caricamento dei follow: " + followsError.message);
       setLoadingTipsters(false);
       return;
     }
@@ -494,7 +490,6 @@ function App() {
       counts[follow.tipster_id] = (counts[follow.tipster_id] || 0) + 1;
     });
 
-    setApprovedTipsters(activeTipsters);
     setFollowedTipsterIds(
       (follows || [])
         .filter(follow => follow.follower_id === session.user.id)
