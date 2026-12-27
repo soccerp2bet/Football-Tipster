@@ -1626,7 +1626,7 @@ play_url: playUrl.trim() || null
       )}
 
       <footer className="site-footer">
-        {mode !== "register" && (
+        {session && (
                     <div className="tipster-invitation">
                       <div className="eyebrow">COLLABORA CON NOI</div>
             
