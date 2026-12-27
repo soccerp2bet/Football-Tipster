@@ -1707,3 +1707,20 @@ body:has(.bottom-nav) .login-btn {
   background: rgba(4, 27, 47, .84);
   box-shadow: 0 0 14px rgba(34, 211, 238, .08);
 }
+
+/* CONTATORE VISUALIZZAZIONI GIOCATE */
+.play-views-count {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-top: 14px;
+  color: #a9bacb;
+  font-size: 12px;
+  line-height: 1;
+}
+.play-views-count svg {
+  width: 14px;
+  height: 14px;
+  opacity: .85;
+}
