@@ -1602,3 +1602,52 @@ body:has(main.auth-reference) .topbar {
     font-size: 17px;
   }
 }
+
+
+/* CORREZIONI DOPO LA PREVIEW: PIU' FEDELE AL RIFERIMENTO */
+body:has(main.auth-reference) .site-footer {
+  display: none !important;
+}
+.auth-area.auth-reference {
+  max-width: 900px;
+}
+.auth-reference-card {
+  width: 100%;
+  max-width: none;
+}
+.auth-handshake {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 74px;
+  width: 74px;
+  height: 68px;
+  color: #8dff38;
+}
+.auth-handshake svg {
+  display: block;
+  filter: drop-shadow(0 0 8px rgba(127,255,37,.55));
+}
+@media (max-width: 600px) {
+  .auth-area.auth-reference {
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-bottom: 24px;
+  }
+  .auth-reference-card {
+    width: 100%;
+    max-width: none;
+  }
+  .auth-card-heading {
+    gap: 12px;
+  }
+  .auth-handshake {
+    flex-basis: 56px;
+    width: 56px;
+    height: 56px;
+  }
+  .auth-handshake svg {
+    width: 52px;
+    height: 52px;
+  }
+}
