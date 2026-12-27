@@ -1164,7 +1164,22 @@ body:has(main.auth-reference) .site-footer {
   box-shadow: 0 0 18px rgba(89,255,28,.32);
 }
 .auth-welcome {
+  /* Reset completo delle vecchie regole auth-welcome che la rendevano una riga a colonne */
+  position: static;
+  display: block;
+  flex: none;
+  align-items: initial;
+  justify-content: initial;
+  box-sizing: border-box;
   width: 100%;
+  min-height: 0;
+  height: auto;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  isolation: auto;
+  background: transparent;
+  text-align: center;
   margin: 0 0 270px;
   padding: 0 8px;
   border: 0;
@@ -1355,7 +1370,16 @@ body:has(main.auth-reference) .site-footer {
   .auth-brand-divider { height: 72px; width: 3px; }
   .auth-brand-wordmark { font-size: clamp(25px, 7.2vw, 34px); }
   .auth-brand-pill { padding: 9px 10px; font-size: 10px; border-width: 1px; }
-  .auth-welcome { margin-bottom: 250px; padding: 0; }
+  .auth-welcome {
+    display: block;
+    min-height: 0;
+    height: auto;
+    margin: 0 0 250px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: center;
+  }
   .auth-welcome h1 { margin-bottom: 22px; font-size: clamp(39px, 9.5vw, 58px); }
   .auth-welcome p { margin-bottom: 20px; font-size: 18px; line-height: 1.25; }
   .auth-welcome-line { font-size: 16px; }
