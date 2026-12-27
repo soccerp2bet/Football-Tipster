@@ -1012,6 +1012,20 @@ play_url: playUrl.trim() || null
         </main>
       ) : !session ? (
         <main className="auth-area">
+          <section className="auth-welcome">
+            <img
+              className="auth-welcome-image"
+              src="/file_00000000b56892108fbbbf186e8c501d.png"
+              alt="Stadio di calcio illuminato"
+            />
+            <div className="auth-welcome-overlay">
+              <div className="auth-welcome-brand">FOOTBALL <span>TIPSTER</span></div>
+              <div className="auth-welcome-kicker">ANALISI • DATI • CALCIO</div>
+              <h1>Benvenuto in<br /><em>Football Tipster</em></h1>
+              <p>Il calcio, analizzato con un altro approccio.</p>
+              <span className="auth-welcome-line">Entra nella community dedicata agli appassionati di calcio.</span>
+            </div>
+          </section>
           <section className="auth-card">
             <div className="eyebrow">FOOTBALL TIPSTER</div>
 
