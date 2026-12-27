@@ -1024,7 +1024,7 @@ play_url: playUrl.trim() || null
           <section className="auth-welcome">
             <img
               className="auth-welcome-image"
-              src="/file_00000000b56892108fbbbf186e8c501d.png"
+              src="/football-tipster-auth-reference.png"
               alt="Stadio di calcio illuminato"
             />
             <div className="auth-welcome-overlay">
