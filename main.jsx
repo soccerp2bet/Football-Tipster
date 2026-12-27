@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
 import {
   Shield,
+  Handshake,
   LogOut,
   Heart,
   Upload,
@@ -1035,7 +1036,7 @@ play_url: playUrl.trim() || null
             </div>
           </section>
           <section className="auth-card auth-reference-card">
-            <div className="auth-card-heading"><span className="auth-handshake">♧</span><div><div className="eyebrow">FOOTBALL TIPSTER</div>
+            <div className="auth-card-heading"><span className="auth-handshake"><Handshake size={58} strokeWidth={2.2} /></span><div><div className="eyebrow">FOOTBALL TIPSTER</div>
 
             <h1>
               {mode === "register"
