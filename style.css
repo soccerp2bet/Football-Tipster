@@ -1042,3 +1042,40 @@ body {
     font-size: 40px;
   }
 }
+
+ 
+/* FOOTER: CONTRASTO E LEGGIBILITA' SU SFONDO STADIO */
+.site-footer {
+  position: relative;
+  isolation: isolate;
+  border-top: 1px solid rgba(164, 255, 120, .48);
+  color: #f3f8ff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .95);
+}
+.site-footer::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -16px;
+  background: linear-gradient(180deg, rgba(2, 13, 27, .88), rgba(2, 18, 30, .82));
+  border-top: 1px solid rgba(255,255,255,.08);
+  border-radius: 14px 14px 0 0;
+}
+.site-footer > div:not(.tipster-invitation):not(.footer-brand) {
+  color: #edf5ff !important;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.65;
+  text-shadow: 0 2px 5px #000;
+}
+.site-footer small {
+  color: #dce8f5 !important;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.65;
+  text-shadow: 0 2px 5px #000;
+}
+.site-footer .footer-brand {
+  color: #ffffff !important;
+  text-shadow: 0 2px 8px #000;
+}
