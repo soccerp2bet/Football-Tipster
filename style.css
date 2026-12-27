@@ -1391,7 +1391,7 @@ body:has(main.auth-reference) {
   background-color: #00152b !important;
   background-image:
     linear-gradient(180deg, rgba(0, 9, 28, .04), rgba(0, 25, 9, .10)),
-    url("/file_00000000b56892108fbbbf186e8c501d.png") !important;
+    url("/football-tipster-auth-reference.png") !important;
   background-repeat: no-repeat !important;
   background-position: center top !important;
   background-size: cover !important;
