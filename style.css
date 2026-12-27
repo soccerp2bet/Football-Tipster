@@ -1359,3 +1359,27 @@ body:has(.auth-reference) .topbar {
     font-size: 22px;
   }
 }
+
+
+.auth-or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 4px 0;
+  color: #d5f3f5;
+  font-size: 15px;
+  font-weight: 700;
+}
+.auth-or-divider::before,
+.auth-or-divider::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #8aff32);
+}
+.auth-or-divider::after {
+  background: linear-gradient(90deg, #8aff32, transparent);
+}
+.auth-reference-card .auth-create-account {
+  margin-top: 0;
+}
