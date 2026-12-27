@@ -1089,10 +1089,10 @@ body:has(main.auth-reference) {
   background-color: #001326 !important;
   background-image:
     linear-gradient(180deg, rgba(0, 12, 31, .12), rgba(0, 20, 13, .12)),
-    url("/file_00000000b56892108fbbbf186e8c501d.png") !important;
+    url("/football-tipster-stadium.jpg") !important;
   background-repeat: no-repeat !important;
   background-position: center top !important;
-  background-size: 100% 100% !important;
+  background-size: 100% auto !important;
   background-attachment: scroll !important;
 }
 body:has(main.auth-reference) .topbar,
@@ -1126,6 +1126,7 @@ body:has(main.auth-reference) .site-footer {
   gap: 16px;
 }
 .auth-brand-ball {
+  position: relative;
   display: grid;
   place-items: center;
   width: 112px;
@@ -1133,6 +1134,19 @@ body:has(main.auth-reference) .site-footer {
   font-size: 82px;
   line-height: 1;
   filter: drop-shadow(0 0 12px #80ff31);
+  z-index: 0;
+}
+.auth-brand-ball::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -20px;
+  top: 24%;
+  width: 82%;
+  height: 48%;
+  background: linear-gradient(115deg, transparent, #63ff1b 55%, transparent);
+  transform: skewX(-28deg) rotate(-18deg);
+  filter: blur(7px);
 }
 .auth-brand-divider {
   width: 4px;
@@ -1287,17 +1301,20 @@ body:has(main.auth-reference) .site-footer {
 .auth-password-wrap { position: relative; display: block; }
 .auth-password-wrap input { padding-right: 76px; }
 .password-visibility {
-  position: absolute;
+  position: absolute !important;
   top: 50%;
   right: 20px;
-  transform: translateY(-50%);
+  transform: translateY(-50%) !important;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 0;
-  background: transparent;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
   color: #b7c8d6;
+  z-index: 2;
 }
 .auth-reference-card .auth-submit {
   display: flex;
