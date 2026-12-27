@@ -651,6 +651,19 @@ function App() {
       return;
     }
 
+    const { data: views, error: viewsError } = await supabase
+      .from("play_views")
+      .select("play_id,user_id");
+
+    if (viewsError) {
+      console.error("Errore caricamento visualizzazioni:", viewsError);
+    }
+
+    const viewCounts = (views || []).reduce((counts, view) => {
+      counts[view.play_id] = (counts[view.play_id] || 0) + 1;
+      return counts;
+    }, {});
+
     const currentUser = session?.user?.id;
         const authorIds = [...new Set(
       (data || []).map(play => play.user_id).filter(Boolean)
@@ -682,13 +695,57 @@ function App() {
           likeCount: playLikes.length,
           liked: playLikes.some(
             like => like.user_id === currentUser
-          )
+          ),
+          viewCount: viewCounts[play.id] || 0
         };
       })
     );
 
     setPlays(prepared);
   }
+
+  useEffect(() => {
+    if (!session?.user?.id || plays.length === 0) return;
+
+    const cards = document.querySelectorAll(".play-view-card[data-play-id]");
+    if (!cards.length) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(async entry => {
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.25) return;
+
+        const card = entry.target;
+        observer.unobserve(card);
+        const playId = card.dataset.playId;
+
+        const { data, error } = await supabase
+          .from("play_views")
+          .upsert(
+            { play_id: playId, user_id: session.user.id },
+            { onConflict: "play_id,user_id", ignoreDuplicates: true }
+          )
+          .select("play_id");
+
+        if (error) {
+          console.error("Errore registrazione visualizzazione:", error);
+          return;
+        }
+
+        if (data?.length) {
+          setPlays(current =>
+            current.map(play =>
+              play.id === playId
+                ? { ...play, viewCount: (play.viewCount || 0) + 1 }
+                : play
+            )
+          );
+        }
+      });
+    }, { threshold: [0.25] });
+
+    cards.forEach(card => observer.observe(card));
+    return () => observer.disconnect();
+  }, [plays, session?.user?.id]);
 
   async function publishPlay(e) {
     e.preventDefault();
@@ -1251,7 +1308,8 @@ play_url: playUrl.trim() || null
 
               {plays.map(play => (
                 <article
-                  className="feature-card"
+                  className="feature-card play-view-card"
+                  data-play-id={play.id}
                   key={play.id}
                 >
                   <div style={{
@@ -1360,6 +1418,10 @@ play_url: playUrl.trim() || null
 >
   REGISTRATI
 </a>
+                  <div className="play-views-count" aria-label={`${play.viewCount || 0} visualizzazioni`}>
+                    <Eye size={14} />
+                    <span>{play.viewCount || 0}</span>
+                  </div>
                 </article>
               ))}
             </div>
