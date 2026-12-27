@@ -880,3 +880,165 @@ body:has(.auth-area) {
   }
   .auth-card h1 { font-size: 40px; }
 }
+
+
+/* RESTYLING COMPLETO LOGIN / REGISTRAZIONE - EFFETTO STADIO E VETRO */
+body {
+  background:
+    linear-gradient(180deg, rgba(2, 14, 30, .30), rgba(0, 20, 12, .48)),
+    url("/file_000000007a5c9210ab00802ef25da090.webp") center center / cover fixed;
+}
+
+.auth-area {
+  max-width: 1040px;
+  padding-top: 30px;
+  gap: 22px;
+}
+
+.auth-welcome {
+  min-height: 390px;
+  border: 1px solid rgba(123, 242, 255, .72);
+  border-radius: 26px;
+  box-shadow: 0 0 28px rgba(34, 211, 238, .18), 0 18px 55px rgba(0, 0, 0, .35);
+  background: rgba(2, 20, 42, .24);
+  backdrop-filter: blur(2px);
+}
+
+.auth-welcome-image {
+  opacity: .88;
+}
+
+.auth-welcome::after {
+  background: linear-gradient(180deg, rgba(0, 20, 45, .34), rgba(0, 18, 30, .16) 58%, rgba(0, 24, 18, .28));
+}
+
+.auth-welcome-overlay {
+  padding: 46px 42px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .72);
+}
+
+.auth-welcome-brand {
+  font-size: 30px;
+  letter-spacing: 2px;
+}
+
+.auth-welcome-kicker {
+  color: #b7ff91;
+  font-size: 13px;
+}
+
+.auth-welcome-overlay h1 {
+  font-size: clamp(48px, 7vw, 78px);
+  line-height: .98;
+}
+
+.auth-welcome-overlay h1 em {
+  color: #83f52e;
+  text-shadow: 0 0 22px rgba(131, 245, 46, .42);
+}
+
+.auth-welcome-overlay p {
+  font-size: clamp(18px, 2.4vw, 25px);
+}
+
+.auth-welcome-line {
+  font-size: 17px;
+}
+
+.auth-card {
+  max-width: 680px;
+  padding: 34px;
+  border: 1px solid rgba(107, 235, 255, .72);
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(5, 39, 61, .76), rgba(4, 28, 42, .66));
+  box-shadow: 0 0 26px rgba(34, 211, 238, .16), 0 18px 55px rgba(0, 0, 0, .36);
+  backdrop-filter: blur(18px);
+}
+
+.auth-card h1 {
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .38);
+  font-size: 46px;
+}
+
+.auth-card > p {
+  color: #d7e8f4;
+  font-size: 17px;
+}
+
+.auth-card label {
+  color: #f2f8ff;
+  font-size: 15px;
+}
+
+.auth-card input,
+.auth-card textarea {
+  min-height: 54px;
+  padding: 15px 18px;
+  border: 1px solid rgba(111, 226, 255, .68);
+  border-radius: 17px;
+  background: rgba(0, 19, 34, .68);
+  color: #fff;
+  font-size: 16px;
+  box-shadow: inset 0 1px 12px rgba(0, 0, 0, .16);
+}
+
+.auth-card input:focus,
+.auth-card textarea:focus {
+  border-color: #8cff35;
+  box-shadow: 0 0 0 2px rgba(140, 255, 53, .2), 0 0 18px rgba(140, 255, 53, .14);
+}
+
+.auth-submit {
+  min-height: 60px;
+  border: 1px solid rgba(204, 255, 170, .85);
+  border-radius: 18px;
+  background: linear-gradient(100deg, #8cff25, #4fe900);
+  color: #061b12;
+  font-size: 19px;
+  font-weight: 900;
+  box-shadow: 0 0 22px rgba(115, 255, 40, .32);
+}
+
+.switch-mode {
+  min-height: 54px;
+  border: 1px solid #8cff50;
+  border-radius: 16px;
+  background: rgba(0, 28, 25, .48);
+  color: #9aff43;
+  font-size: 15px;
+}
+
+.switch-mode:hover {
+  background: rgba(62, 150, 34, .24);
+}
+
+.auth-message {
+  border: 1px solid rgba(140, 255, 80, .55);
+  background: rgba(0, 42, 30, .72);
+  backdrop-filter: blur(12px);
+}
+
+@media (max-width: 600px) {
+  .auth-area {
+    padding: 20px 12px 48px;
+    gap: 16px;
+  }
+  .auth-welcome {
+    min-height: 340px;
+    border-radius: 22px;
+  }
+  .auth-welcome-overlay {
+    padding: 30px 22px;
+  }
+  .auth-welcome-overlay h1 {
+    font-size: clamp(40px, 11vw, 56px);
+  }
+  .auth-card {
+    padding: 26px 18px;
+    border-radius: 24px;
+  }
+  .auth-card h1 {
+    font-size: 40px;
+  }
+}
