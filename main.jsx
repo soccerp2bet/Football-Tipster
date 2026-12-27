@@ -1012,6 +1012,20 @@ play_url: playUrl.trim() || null
         </main>
       ) : !session ? (
         <main className="auth-area">
+          <section className="auth-welcome">
+            <img
+              className="auth-welcome-image"
+              src="/file_00000000b56892108fbbbf186e8c501d.png"
+              alt="Stadio di calcio illuminato"
+            />
+            <div className="auth-welcome-overlay">
+              <div className="auth-welcome-brand">FOOTBALL <span>TIPSTER</span></div>
+              <div className="auth-welcome-kicker">ANALISI • DATI • CALCIO</div>
+              <h1>Benvenuto in<br /><em>Football Tipster</em></h1>
+              <p>Il calcio, analizzato con un altro approccio.</p>
+              <span className="auth-welcome-line">Entra nella community dedicata agli appassionati di calcio.</span>
+            </div>
+          </section>
           <section className="auth-card">
             <div className="eyebrow">FOOTBALL TIPSTER</div>
 
@@ -1612,91 +1626,92 @@ play_url: playUrl.trim() || null
       )}
 
       <footer className="site-footer">
-        <div className="tipster-invitation">
-          <div className="eyebrow">COLLABORA CON NOI</div>
-
-          <h2>
-            HAI QUALCOSA DA
-            <br />
-            <em>CONDIVIDERE?</em>
-          </h2>
-
-          <p>
-            Hai esperienza nel mondo del calcio e vuoi
-            condividere le tue analisi con la nostra community?
-          </p>
-
-          <div className="tipster-benefits">
-            <div>✓ Pubblica le tue analisi e giocate</div>
-            <div>✓ Fai conoscere il tuo metodo</div>
-            <div>✓ Entra nella community Football Tipster</div>
-          </div>
-
-          {session ? (
-            <button
-              type="button"
-              className="tipster-cta"
-              onClick={applyAsTipster}
-              disabled={
-                isExpert ||
-                myTipsterRequest?.status === "pending"
-              }
-              style={{
-                border: "none",
-                cursor:
-                  isExpert ||
-                  myTipsterRequest?.status === "pending"
-                    ? "default"
-                    : "pointer",
-                font: "inherit"
-              }}
-            >
-              {isExpert
-                ? "SEI GIÀ UN TIPSTER"
-                : myTipsterRequest?.status === "pending"
-                  ? "CANDIDATURA IN ATTESA"
-                  : "DIVENTA UN NOSTRO TIPSTER"}
-            </button>
-          ) : (
-            <div className="tipster-cta">
-              ACCEDI PER CANDIDARTI
-            </div>
-          )}
-
-          {session &&
-            myTipsterRequest?.status === "pending" && (
-              <p>
-                La tua candidatura è stata inviata ed è in attesa
-                di approvazione.
-              </p>
-            )}
-
-          {session &&
-            myTipsterRequest?.status === "rejected" && (
-              <p>
-                La candidatura precedente non è stata approvata.
-                Puoi inviarne una nuova.
-              </p>
-            )}
-
-          <small>
-            Le candidature sono valutate e approvate
-            direttamente dall'amministratore.
-          </small>
-        </div>
-
+        {session && (
+                    <div className="tipster-invitation">
+                      <div className="eyebrow">COLLABORA CON NOI</div>
+            
+                      <h2>
+                        HAI QUALCOSA DA
+                        <br />
+                        <em>CONDIVIDERE?</em>
+                      </h2>
+            
+                      <p>
+                        Hai esperienza nel mondo del calcio e vuoi
+                        condividere le tue analisi con la nostra community?
+                      </p>
+            
+                      <div className="tipster-benefits">
+                        <div>✓ Pubblica le tue analisi e giocate</div>
+                        <div>✓ Fai conoscere il tuo metodo</div>
+                        <div>✓ Entra nella community Football Tipster</div>
+                      </div>
+            
+                      {session ? (
+                        <button
+                          type="button"
+                          className="tipster-cta"
+                          onClick={applyAsTipster}
+                          disabled={
+                            isExpert ||
+                            myTipsterRequest?.status === "pending"
+                          }
+                          style={{
+                            border: "none",
+                            cursor:
+                              isExpert ||
+                              myTipsterRequest?.status === "pending"
+                                ? "default"
+                                : "pointer",
+                            font: "inherit"
+                          }}
+                        >
+                          {isExpert
+                            ? "SEI GIÀ UN TIPSTER"
+                            : myTipsterRequest?.status === "pending"
+                              ? "CANDIDATURA IN ATTESA"
+                              : "DIVENTA UN NOSTRO TIPSTER"}
+                        </button>
+                      ) : (
+                        <div className="tipster-cta">
+                          ACCEDI PER CANDIDARTI
+                        </div>
+                      )}
+            
+                      {session &&
+                        myTipsterRequest?.status === "pending" && (
+                          <p>
+                            La tua candidatura è stata inviata ed è in attesa
+                            di approvazione.
+                          </p>
+                        )}
+            
+                      {session &&
+                        myTipsterRequest?.status === "rejected" && (
+                          <p>
+                            La candidatura precedente non è stata approvata.
+                            Puoi inviarne una nuova.
+                          </p>
+                        )}
+            
+                      <small>
+                        Le candidature sono valutate e approvate
+                        direttamente dall'amministratore.
+                      </small>
+                    </div>
+        )}
         <div className="footer-brand">
-          FOOTBALL <span>TIPSTER</span>
-        </div>
-
-        <div>
-          Una piattaforma dedicata all'analisi calcistica.
-        </div>
-
-        <small>
-          Accesso riservato ai maggiorenni. Contenuti informativi.
-        </small>
-      </footer>
+            FOOTBALL <span>TIPSTER</span>
+          </div>
+  
+          <div>
+            Una piattaforma dedicata all'analisi calcistica.
+          </div>
+  
+          <small>
+            Accesso riservato ai maggiorenni. Contenuti informativi.
+          </small>
+        </footer>
 
       {session && (
         <nav className="bottom-nav" aria-label="Navigazione principale">
