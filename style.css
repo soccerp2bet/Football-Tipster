@@ -1634,6 +1634,7 @@ body:has(main.auth-reference) #root {
   min-height: 52px !important;
   height: 52px !important;
   padding: 10px 25px !important;
+  margin-top: 16px !important;
   border-radius: 17px !important;
   font-size: 18px !important;
   background: linear-gradient(105deg, #91ef32, #43d914) !important;
