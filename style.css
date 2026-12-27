@@ -1644,3 +1644,66 @@ body:has(main.auth-reference) #root {
   background: linear-gradient(105deg, #9af044, #50df20) !important;
   box-shadow: 0 5px 15px rgba(82, 220, 24, .20) !important;
 }
+
+
+/* STILE POST-REGISTRAZIONE — stessa luce blu/ciano e verde della schermata login.
+   Solo colori, trasparenze e illuminazione: nessun cambio a struttura o dimensioni. */
+body:has(.bottom-nav)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(32, 174, 255, .13), transparent 34%),
+    radial-gradient(ellipse at 88% 38%, rgba(36, 210, 255, .10), transparent 32%),
+    radial-gradient(ellipse at 50% 92%, rgba(83, 255, 45, .08), transparent 38%);
+}
+body:has(.bottom-nav) .topbar {
+  border-bottom-color: rgba(91, 211, 255, .34);
+  box-shadow: 0 8px 26px rgba(0, 153, 255, .08);
+}
+body:has(.bottom-nav) .hero {
+  border-color: rgba(103, 226, 255, .58);
+  box-shadow: 0 0 26px rgba(34, 211, 238, .16), 0 18px 55px rgba(0, 0, 0, .34);
+}
+body:has(.bottom-nav) .feature-card,
+body:has(.bottom-nav) .tipster-profile-card,
+body:has(.bottom-nav) .profile-card,
+body:has(.bottom-nav) .tipster-invitation {
+  color: #f1f8ff;
+  border: 1px solid rgba(107, 225, 255, .48);
+  background: linear-gradient(135deg, rgba(5, 39, 61, .82), rgba(4, 28, 42, .78));
+  box-shadow: 0 0 22px rgba(34, 211, 238, .11), 0 14px 38px rgba(0, 0, 0, .30), inset 0 1px 0 rgba(255,255,255,.10);
+  backdrop-filter: blur(14px) saturate(135%);
+}
+body:has(.bottom-nav) .auth-card {
+  border-color: rgba(107, 235, 255, .68);
+  background: linear-gradient(135deg, rgba(5, 39, 61, .84), rgba(4, 28, 42, .80));
+  box-shadow: 0 0 24px rgba(34, 211, 238, .14), 0 18px 48px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255,255,255,.12);
+}
+body:has(.bottom-nav) .feature-card p,
+body:has(.bottom-nav) .profile-card p,
+body:has(.bottom-nav) .tipster-profile-card p {
+  color: #d7e8f4;
+}
+body:has(.bottom-nav) .bottom-nav {
+  border-color: rgba(107, 225, 255, .42);
+  background: rgba(3, 18, 35, .94);
+  box-shadow: 0 0 22px rgba(34, 211, 238, .12), 0 8px 32px rgba(0, 0, 0, .48);
+}
+body:has(.bottom-nav) .bottom-nav button.active {
+  background: linear-gradient(135deg, rgba(28, 87, 67, .82), rgba(13, 54, 51, .86));
+  color: #9aff55;
+  box-shadow: inset 0 0 18px rgba(116, 255, 77, .10), 0 0 14px rgba(116, 255, 77, .08);
+}
+body:has(.bottom-nav) .tipster-avatar {
+  border-color: rgba(140, 255, 80, .55);
+  background: rgba(3, 45, 42, .72);
+  box-shadow: 0 0 14px rgba(140, 255, 80, .12);
+}
+body:has(.bottom-nav) .login-btn {
+  border-color: rgba(107, 225, 255, .42);
+  background: rgba(4, 27, 47, .84);
+  box-shadow: 0 0 14px rgba(34, 211, 238, .08);
+}
