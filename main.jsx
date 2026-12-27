@@ -1096,12 +1096,16 @@ play_url: playUrl.trim() || null
             <div className="auth-or-divider"><span>oppure</span></div>
             <button type="button" className="switch-mode auth-create-account"
               onClick={() => {
-                setMode(mode === "register" ? "login" : "register");
+                setMode(mode === "forgot" ? "login" : mode === "register" ? "login" : "register");
                 setMessage("");
+                setPassword("");
+                setShowPassword(false);
               }}>
-              {mode === "register"
-                ? <>Hai già un account? Accedi</>
-                : <><UserRoundPlus size={27} /> Crea il tuo account</>}
+              {mode === "forgot"
+                ? <><LogIn size={25} /> Torna all'accesso</>
+                : mode === "register"
+                  ? <>Hai già un account? Accedi</>
+                  : <><UserRoundPlus size={27} /> Crea il tuo account</>}
             </button>
           </section>
         </main>
