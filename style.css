@@ -1624,3 +1624,22 @@ body:has(main.auth-reference) #root {
   .auth-reference-card .auth-submit { min-height: 10vw !important; height: 10vw !important; border-radius: 3.6vw !important; font-size: 3.5vw !important; }
   .auth-reference-card .auth-create-account { min-height: 9.4vw !important; height: 9.4vw !important; font-size: 2.9vw !important; }
 }
+
+
+/* Pulsante Pubblica giocata: più compatto e con luminosità moderata */
+.auth-card .publish-play-btn {
+  display: inline-flex !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 52px !important;
+  height: 52px !important;
+  padding: 10px 25px !important;
+  border-radius: 17px !important;
+  font-size: 18px !important;
+  background: linear-gradient(105deg, #91ef32, #43d914) !important;
+  box-shadow: 0 4px 13px rgba(82, 220, 24, .16) !important;
+}
+.auth-card .publish-play-btn:hover:not(:disabled) {
+  background: linear-gradient(105deg, #9af044, #50df20) !important;
+  box-shadow: 0 5px 15px rgba(82, 220, 24, .20) !important;
+}
