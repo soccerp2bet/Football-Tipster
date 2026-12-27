@@ -1093,8 +1093,9 @@ body:has(main.auth-reference) {
     url("/football-tipster-stadium.jpg") !important;
   background-repeat: no-repeat !important;
   background-position: center top !important;
-  background-size: 100% auto !important;
-  background-attachment: scroll !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-attachment: fixed !important;
 }
 body:has(main.auth-reference) .topbar,
 body:has(main.auth-reference) .site-footer {
