@@ -992,7 +992,7 @@ play_url: playUrl.trim() || null
 
       {recoveryMode ? (
         <main className="auth-area">
-          <section className="auth-card">
+          <section className="auth-card auth-reference-card">
             <div className="eyebrow">FOOTBALL TIPSTER</div>
             <h1>Nuova password</h1>
             <p>Scegli una nuova password per il tuo account.</p>
@@ -1011,7 +1011,15 @@ play_url: playUrl.trim() || null
           </section>
         </main>
       ) : !session ? (
-        <main className="auth-area">
+        <main className="auth-area auth-reference">
+          <div className="auth-brand-row">
+            <div className="auth-brand-lockup">
+              <span className="auth-brand-ball">⚽</span>
+              <span className="auth-brand-divider"></span>
+              <span className="auth-brand-wordmark">FOOTBALL<br /><em>TIPSTER</em></span>
+            </div>
+            <span className="auth-brand-pill">★ Analisi • Dati • Calcio</span>
+          </div>
           <section className="auth-welcome">
             <img
               className="auth-welcome-image"
@@ -1021,13 +1029,13 @@ play_url: playUrl.trim() || null
             <div className="auth-welcome-overlay">
               <div className="auth-welcome-brand">FOOTBALL <span>TIPSTER</span></div>
               <div className="auth-welcome-kicker">ANALISI • DATI • CALCIO</div>
-              <h1>Benvenuto in<br /><em>Football Tipster</em></h1>
+              <h1>BENVENUTO IN<br /><em>FOOTBALL TIPSTER</em></h1>
               <p>Il calcio, analizzato con un altro approccio.</p>
               <span className="auth-welcome-line">Entra nella community dedicata agli appassionati di calcio.</span>
             </div>
           </section>
           <section className="auth-card">
-            <div className="eyebrow">FOOTBALL TIPSTER</div>
+            <div className="auth-card-heading"><span className="auth-handshake">♧</span><div><div className="eyebrow">FOOTBALL TIPSTER</div>
 
             <h1>
               {mode === "register"
@@ -1039,7 +1047,7 @@ play_url: playUrl.trim() || null
               {mode === "register"
                 ? "Registrati per entrare nella piattaforma."
                 : "Accedi per consultare i contenuti riservati."}
-            </p>
+            </p></div></div>
 
             <form onSubmit={handleSubmit}>
               {mode === "register" && (
