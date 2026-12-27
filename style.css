@@ -1604,7 +1604,7 @@ body:has(main.auth-reference) #root {
   .auth-brand-divider { height: 10vw !important; }
   .auth-brand-wordmark { font-size: 5.1vw !important; }
   .auth-brand-pill { padding: 1.3vw 2vw !important; font-size: 1.8vw !important; }
-  .auth-welcome { margin-bottom: 42vw !important; padding: 0 1.5vw !important; }
+  .auth-welcome { margin-bottom: 42vw !important; padding: 0 1.5vw !important; position: relative !important; top: 5vw !important; }
   .auth-welcome h1 { font-size: 8.5vw !important; margin-bottom: 2.8vw !important; }
   .auth-welcome p { font-size: 3.3vw !important; margin-bottom: 2.5vw !important; }
   .auth-welcome-line { font-size: 2.6vw !important; }
