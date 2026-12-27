@@ -1232,7 +1232,7 @@ play_url: playUrl.trim() || null
 </label>
 
                 <button
-                  className="primary-btn"
+                  className="primary-btn publish-play-btn"
                   disabled={publishing}
                 >
                   {publishing ? "Pubblicazione..." : "Pubblica"}
