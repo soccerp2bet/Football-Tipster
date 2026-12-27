@@ -1034,7 +1034,7 @@ play_url: playUrl.trim() || null
               <span className="auth-welcome-line">Entra nella community dedicata agli appassionati di calcio.</span>
             </div>
           </section>
-          <section className="auth-card">
+          <section className="auth-card auth-reference-card">
             <div className="auth-card-heading"><span className="auth-handshake">♧</span><div><div className="eyebrow">FOOTBALL TIPSTER</div>
 
             <h1>
@@ -1107,7 +1107,8 @@ play_url: playUrl.trim() || null
               </button>
             )}
 
-            <button type="button" className="switch-mode"
+            <div className="auth-or-divider"><span>oppure</span></div>
+            <button type="button" className="switch-mode auth-create-account"
               onClick={() => {
                 setMode(mode === "register" ? "login" : mode === "forgot" ? "login" : "register");
                 setMessage("");
@@ -1116,7 +1117,7 @@ play_url: playUrl.trim() || null
                 ? "Hai già un account? Accedi"
                 : mode === "forgot"
                   ? "Torna ad Accedi"
-                  : "Non hai un account? Registrati"}
+                  : "♙  Crea il tuo account"}
             </button>
           </section>
         </main>
