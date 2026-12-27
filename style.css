@@ -1424,8 +1424,13 @@ body:has(main.auth-reference) .site-footer {
 
 body:has(main.auth-reference) {
   font-family: 'DM Sans', sans-serif !important;
-  background-size: 100% auto !important;
-  background-position: center top !important;
+  min-height: 100vh !important;
+  background-size: cover !important;
+  background-position: center 62% !important;
+  background-attachment: fixed !important;
+}
+body:has(main.auth-reference) #root {
+  min-height: 100vh !important;
 }
 body:has(main.auth-reference) #root {
   width: 100% !important;
@@ -1588,7 +1593,7 @@ body:has(main.auth-reference) #root {
 @media (max-width: 600px) {
   .auth-area.auth-reference {
     width: 100% !important;
-    padding: 2.7vw 3.2vw 3vw !important;
+    padding: 2.7vw 2.2vw 3vw !important;
   }
   .auth-brand-row {
     min-height: 13.2vw !important;
