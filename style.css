@@ -1426,7 +1426,7 @@ body:has(main.auth-reference) {
   font-family: 'DM Sans', sans-serif !important;
   min-height: 100vh !important;
   background-size: cover !important;
-  background-position: center 62% !important;
+  background-position: center 42% !important;
   background-attachment: fixed !important;
 }
 body:has(main.auth-reference) #root {
