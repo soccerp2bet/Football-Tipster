@@ -1094,7 +1094,7 @@ body:has(main.auth-reference) {
   background-repeat: no-repeat !important;
   background-position: center top !important;
   background-size: cover !important;
-  background-position: center center !important;
+  background-position: center 42% !important;
   background-attachment: fixed !important;
 }
 body:has(main.auth-reference) .topbar,
