@@ -278,9 +278,105 @@ body {
 
 .auth-area {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 34px 18px 70px;
+}
+
+.auth-welcome {
+  position: relative;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  align-items: flex-start;
-  padding: 55px 16px 70px;
+  width: 100%;
+  min-height: 330px;
+  overflow: hidden;
+  border: 1px solid #26384d;
+  border-radius: 22px;
+  background: #071426;
+  isolation: isolate;
+}
+
+.auth-welcome-image {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .68;
+  animation: welcome-drift 22s ease-in-out infinite alternate;
+}
+
+.auth-welcome::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(4,12,24,.94), rgba(4,12,24,.55) 58%, rgba(4,12,24,.28));
+}
+
+.auth-welcome-overlay {
+  width: 100%;
+  padding: 42px 34px;
+  text-align: left;
+}
+
+.auth-welcome-brand {
+  color: #fff;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.auth-welcome-brand span { color: #8ce46b; }
+
+.auth-welcome-kicker {
+  margin-top: 20px;
+  color: #a8ed8c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.auth-welcome-overlay h1 {
+  margin: 12px 0 8px;
+  color: #fff;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(42px, 7vw, 66px);
+  line-height: .98;
+  text-transform: uppercase;
+}
+
+.auth-welcome-overlay h1 em {
+  color: #8ce46b;
+  font-style: normal;
+}
+
+.auth-welcome-overlay p {
+  margin: 14px 0 6px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.auth-welcome-line {
+  color: #d0d9e5;
+  font-size: 14px;
+}
+
+@keyframes welcome-drift {
+  from { transform: scale(1.02) translateX(-1%); }
+  to { transform: scale(1.12) translateX(1%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-welcome-image { animation: none; }
 }
 
 .auth-card {
@@ -564,6 +660,11 @@ footer small {
     padding: 35px 0 50px;
   }
 
+  .auth-area { padding: 20px 12px 48px; gap: 16px; }
+  .auth-welcome { min-height: 285px; border-radius: 16px; }
+  .auth-welcome-overlay { padding: 30px 22px; }
+  .auth-welcome-overlay h1 { font-size: 43px; }
+  .auth-welcome-overlay p { font-size: 16px; }
   .auth-card {
     padding: 24px 18px;
   }
