@@ -4,6 +4,12 @@ import { createClient } from "@supabase/supabase-js";
 import {
   Shield,
   Handshake,
+  Mail,
+  LockKeyhole,
+  Eye,
+  EyeOff,
+  LogIn,
+  UserRoundPlus,
   LogOut,
   Heart,
   Upload,
@@ -54,6 +60,7 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [newPassword, setNewPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [isExpert, setIsExpert] = useState(false);
@@ -992,9 +999,8 @@ play_url: playUrl.trim() || null
       </header>
 
       {recoveryMode ? (
-        <main className="auth-area">
-          <section className="auth-card auth-reference-card">
-            <div className="eyebrow">FOOTBALL TIPSTER</div>
+        <main className="auth-area auth-reference">
+          <section className="auth-card auth-reference-card recovery-card">
             <h1>Nuova password</h1>
             <p>Scegli una nuova password per il tuo account.</p>
             <form onSubmit={updateRecoveredPassword}>
@@ -1015,94 +1021,73 @@ play_url: playUrl.trim() || null
         <main className="auth-area auth-reference">
           <div className="auth-brand-row">
             <div className="auth-brand-lockup">
-              <span className="auth-brand-ball">⚽</span>
+              <span className="auth-brand-ball" aria-hidden="true">⚽</span>
               <span className="auth-brand-divider"></span>
               <span className="auth-brand-wordmark">FOOTBALL<br /><em>TIPSTER</em></span>
             </div>
             <span className="auth-brand-pill">★ Analisi • Dati • Calcio</span>
           </div>
+
           <section className="auth-welcome">
-            <img
-              className="auth-welcome-image"
-              src="/football-tipster-auth-reference.png"
-              alt="Stadio di calcio illuminato"
-            />
-            <div className="auth-welcome-overlay">
-              <div className="auth-welcome-brand">FOOTBALL <span>TIPSTER</span></div>
-              <div className="auth-welcome-kicker">ANALISI • DATI • CALCIO</div>
-              <h1>BENVENUTO IN<br /><em>FOOTBALL TIPSTER</em></h1>
-              <p>Il calcio, analizzato con un altro approccio.</p>
-              <span className="auth-welcome-line">Entra nella community dedicata agli appassionati di calcio.</span>
-            </div>
+            <h1>BENVENUTO IN<br /><em>FOOTBALL TIPSTER</em></h1>
+            <p>Il calcio, analizzato con un altro approccio.</p>
+            <span className="auth-welcome-line">Entra nella community dedicata agli<br className="desktop-break" /> appassionati di calcio.</span>
           </section>
+
           <section className="auth-card auth-reference-card">
-            <div className="auth-card-heading"><span className="auth-handshake"><Handshake size={58} strokeWidth={2.2} /></span><div><div className="eyebrow">FOOTBALL TIPSTER</div>
-
-            <h1>
-              {mode === "register"
-                ? "Crea il tuo account"
-                : "Bentornato"}
-            </h1>
-
-            <p>
-              {mode === "register"
-                ? "Registrati per entrare nella piattaforma."
-                : "Accedi per consultare i contenuti riservati."}
-            </p></div></div>
+            <div className="auth-card-heading">
+              <span className="auth-handshake"><Handshake size={58} strokeWidth={2.2} /></span>
+              <div className="auth-heading-copy">
+                <h2>{mode === "register" ? "Crea il tuo account" : mode === "forgot" ? "Recupera l'accesso" : "Bentornato"}</h2>
+                <p>{mode === "register"
+                  ? "Registrati per entrare nella piattaforma."
+                  : mode === "forgot"
+                    ? "Inserisci la tua email per ricevere il link."
+                    : "Accedi per consultare i contenuti riservati."}</p>
+              </div>
+            </div>
 
             <form onSubmit={handleSubmit}>
               {mode === "register" && (
                 <label>
                   Data di nascita
-                  <input
-                    type="date"
-                    value={birthDate}
-                    onChange={e => setBirthDate(e.target.value)}
-                    required
-                  />
+                  <input type="date" value={birthDate}
+                    onChange={e => setBirthDate(e.target.value)} required />
                 </label>
               )}
 
-              <label>
-                Email
-                <input
-                  type="email"
-                  value={email}
+              <label className="auth-field">
+                <span className="auth-field-label"><Mail size={24} /> Email</span>
+                <input type="email" value={email}
                   onChange={e => setEmail(e.target.value)}
-                  placeholder="La tua email"
-                  required
-                />
+                  placeholder="La tua email" required />
               </label>
 
               {mode !== "forgot" && (
-                <label>
-                  Password
-                  <input type="password" value={password}
-                    onChange={e => setPassword(e.target.value)}
-                    placeholder="Almeno 8 caratteri" minLength={8} required />
+                <label className="auth-field">
+                  <span className="auth-field-label"><LockKeyhole size={24} /> Password</span>
+                  <span className="auth-password-wrap">
+                    <input type={showPassword ? "text" : "password"} value={password}
+                      onChange={e => setPassword(e.target.value)}
+                      placeholder="Almeno 8 caratteri" minLength={8} required />
+                    <button type="button" className="password-visibility"
+                      aria-label={showPassword ? "Nascondi password" : "Mostra password"}
+                      onClick={() => setShowPassword(value => !value)}>
+                      {showPassword ? <EyeOff size={23} /> : <Eye size={23} />}
+                    </button>
+                  </span>
                 </label>
               )}
 
-              <button
-                className="primary-btn auth-submit"
-                disabled={loading}
-              >
-                {loading
-                  ? "Attendi..."
-                  : mode === "register"
-                    ? "Registrati"
-                    : mode === "forgot"
-                      ? "Invia link di recupero"
-                      : "Accedi"}
+              <button className="primary-btn auth-submit" disabled={loading}>
+                {loading ? "Attendi..." : mode === "register" ? "Crea account" : mode === "forgot" ? "Invia link di recupero" : <><LogIn size={26} /> Accedi</>}
               </button>
             </form>
 
-            {message && (
-              <p className="auth-message">{message}</p>
-            )}
+            {message && <p className="auth-message">{message}</p>}
 
             {mode === "login" && (
-              <button type="button" className="switch-mode"
+              <button type="button" className="forgot-password"
                 onClick={() => { setMode("forgot"); setMessage(""); }}>
                 Password dimenticata?
               </button>
@@ -1111,14 +1096,12 @@ play_url: playUrl.trim() || null
             <div className="auth-or-divider"><span>oppure</span></div>
             <button type="button" className="switch-mode auth-create-account"
               onClick={() => {
-                setMode(mode === "register" ? "login" : mode === "forgot" ? "login" : "register");
+                setMode(mode === "register" ? "login" : "register");
                 setMessage("");
               }}>
               {mode === "register"
-                ? "Hai già un account? Accedi"
-                : mode === "forgot"
-                  ? "Torna ad Accedi"
-                  : "♙  Crea il tuo account"}
+                ? <>Hai già un account? Accedi</>
+                : <><UserRoundPlus size={27} /> Crea il tuo account</>}
             </button>
           </section>
         </main>
