@@ -1724,3 +1724,26 @@ body:has(.bottom-nav) .login-btn {
   height: 14px;
   opacity: .85;
 }
+
+.delete-user-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  padding: 11px 15px;
+  border: 1px solid #8f3434;
+  border-radius: 9px;
+  background: #351b22;
+  color: #ffb8b8;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.delete-user-btn:hover {
+  background: #51232d;
+}
+
+.delete-user-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
