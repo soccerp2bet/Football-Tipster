@@ -1666,14 +1666,56 @@ play_url: playUrl.trim() || null
   </a>
 )}
 
+<style>{`
+  @keyframes registerPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(87, 226, 151, .28), 0 5px 18px rgba(0, 0, 0, .22); }
+    50% { box-shadow: 0 0 0 6px rgba(87, 226, 151, 0), 0 5px 24px rgba(40, 210, 135, .38); }
+  }
+  @keyframes registerShine {
+    0% { transform: translateX(-140%) skewX(-20deg); }
+    55%, 100% { transform: translateX(220%) skewX(-20deg); }
+  }
+  .register-cta {
+    position: relative;
+    overflow: hidden;
+    display: block;
+    text-align: center;
+    margin-top: 10px;
+    padding: 17px 18px;
+    border: 1px solid rgba(125, 255, 190, .65);
+    border-radius: 16px;
+    background: linear-gradient(110deg, #087b62, #13a875 52%, #087b62);
+    color: #fff;
+    font-weight: 900;
+    font-size: 18px;
+    letter-spacing: 1.2px;
+    text-decoration: none;
+    animation: registerPulse 2.4s ease-in-out infinite;
+    transition: transform .2s ease, filter .2s ease;
+  }
+  .register-cta::after {
+    content: "";
+    position: absolute;
+    top: -30%;
+    left: 0;
+    width: 35%;
+    height: 160%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent);
+    animation: registerShine 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .register-cta:active { transform: scale(.98); filter: brightness(1.12); }
+  @media (prefers-reduced-motion: reduce) {
+    .register-cta, .register-cta::after { animation: none; }
+  }
+`}</style>
 <a
   href="https://sportium.it/fwlink/account-registration?father=gkp2bet23"
   target="_blank"
   rel="noopener noreferrer"
-  className="login-btn"
-  style={{ display: "block", textAlign: "center", marginTop: "10px" }}
+  className="register-cta"
 >
-  REGISTRATI
+  ✨ REGISTRATI ORA
 </a>
                   <div className="play-views-count" aria-label={`${play.viewCount || 0} visualizzazioni`}>
                     <Eye size={14} />
