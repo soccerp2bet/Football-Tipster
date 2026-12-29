@@ -24,10 +24,26 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+
+    // Supabase's current server-side key is provided as a JSON map.
+    // The "default" secret key has service_role privileges and bypasses RLS.
+    const rawSecretKeys = Deno.env.get("SUPABASE_SECRET_KEYS");
+    let serviceRoleKey: string | undefined;
+
+    try {
+      const secretKeys = rawSecretKeys ? JSON.parse(rawSecretKeys) : {};
+      serviceRoleKey = secretKeys.default;
+    } catch (error) {
+      console.error("SUPABASE_SECRET_KEYS non è un JSON valido:", error);
+    }
 
     if (!supabaseUrl || !anonKey || !serviceRoleKey) {
-      return json(500, { error: "Configurazione server incompleta." });
+      console.error("Configurazione mancante:", {
+        hasSupabaseUrl: Boolean(supabaseUrl),
+        hasAnonKey: Boolean(anonKey),
+        hasDefaultSecretKey: Boolean(serviceRoleKey),
+      });
+      return json(500, { error: "Configurazione server incompleta: chiave segreta Supabase non disponibile." });
     }
 
     const authHeader = req.headers.get("Authorization") || "";
