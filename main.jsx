@@ -1715,12 +1715,14 @@ play_url: playUrl.trim() || null
   rel="noopener noreferrer"
   className="register-cta"
 >
-  <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "9px" }}>
-    <svg viewBox="0 0 52 34" width="31" height="22" aria-hidden="true" style={{ flexShrink: 0 }}>
-      <path d="M49 2 12 13c-5 1-7 4-4 7l7 4c2 1 1 3-2 4L2 32l34-10c5-2 6-5 2-7l-7-3c-2-1-1-3 2-4z" fill="currentColor" />
-    </svg>
-    <span>SPORTIUM</span>
-    <span style={{ opacity: .92, fontWeight: 800 }}>· REGISTRATI</span>
+  <span style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "3px", lineHeight: 1.15 }}>
+    <span style={{ fontSize: "20px", fontWeight: 950, letterSpacing: "1.1px" }}>REGISTRATI</span>
+    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px", fontSize: "12px", fontWeight: 800, letterSpacing: "1px" }}>
+      <svg viewBox="0 0 52 34" width="22" height="15" aria-hidden="true" style={{ flexShrink: 0 }}>
+        <path d="M49 2 12 13c-5 1-7 4-4 7l7 4c2 1 1 3-2 4L2 32l34-10c5-2 6-5 2-7l-7-3c-2-1-1-3 2-4z" fill="currentColor" />
+      </svg>
+      <span>SPORTIUM</span>
+    </span>
   </span>
 </a>
                   <div className="play-views-count" aria-label={`${play.viewCount || 0} visualizzazioni`}>
