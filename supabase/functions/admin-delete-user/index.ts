@@ -101,24 +101,25 @@ Deno.serve(async (req) => {
     }
 
     // Rimuove i dati dipendenti prima del profilo e dell'account Auth.
-    const operations = [
-      adminClient.from("plays").delete().eq("user_id", targetId),
-      adminClient.from("predictions").delete().eq("expert_id", targetId),
-      adminClient.from("likes").delete().eq("user_id", targetId),
-      adminClient.from("play_likes").delete().eq("user_id", targetId),
-      adminClient.from("play_views").delete().eq("user_id", targetId),
-      adminClient.from("invited_visitors").delete().eq("user_id", targetId),
-      adminClient.from("push_subscriptions").delete().eq("user_id", targetId),
-      adminClient.from("tipster_follows").delete().or(`follower_id.eq.${targetId},tipster_id.eq.${targetId}`),
-      adminClient.from("tipster_requests").delete().or(`user_id.eq.${targetId},reviewed_by.eq.${targetId}`),
-      adminClient.from("invite_codes").update({ redeemed_by: null }).eq("redeemed_by", targetId),
-      adminClient.from("user_roles").delete().eq("user_id", targetId),
-      adminClient.from("profiles").delete().eq("id", targetId),
+    const cleanupSteps = [
+      ["giocate", () => adminClient.from("plays").delete().eq("user_id", targetId)],
+      ["pronostici", () => adminClient.from("predictions").delete().eq("expert_id", targetId)],
+      ["cuori", () => adminClient.from("likes").delete().eq("user_id", targetId)],
+      ["cuori alle giocate", () => adminClient.from("play_likes").delete().eq("user_id", targetId)],
+      ["visualizzazioni", () => adminClient.from("play_views").delete().eq("user_id", targetId)],
+      ["visitatori invitati", () => adminClient.from("invited_visitors").delete().eq("user_id", targetId)],
+      ["notifiche", () => adminClient.from("push_subscriptions").delete().eq("user_id", targetId)],
+      ["seguiti", () => adminClient.from("tipster_follows").delete().or(`follower_id.eq.${targetId},tipster_id.eq.${targetId}`)],
+      ["richieste tipster", () => adminClient.from("tipster_requests").delete().or(`user_id.eq.${targetId},reviewed_by.eq.${targetId}`)],
+      ["codici d'invito", () => adminClient.from("invite_codes").update({ redeemed_by: null }).eq("redeemed_by", targetId)],
+      ["ruoli", () => adminClient.from("user_roles").delete().eq("user_id", targetId)],
+      ["profilo", () => adminClient.from("profiles").delete().eq("id", targetId)],
     ];
 
-    const results = await Promise.all(operations);
-    const failed = results.find((result) => result.error);
-    if (failed?.error) throw new Error("Pulizia dati: " + failed.error.message);
+    for (const [label, run] of cleanupSteps) {
+      const { error } = await run();
+      fail("Pulizia " + label, error);
+    }
 
     const { error: authDeleteError } = await adminClient.auth.admin.deleteUser(targetId);
     fail("Eliminazione account Auth", authDeleteError);
