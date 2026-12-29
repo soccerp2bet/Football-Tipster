@@ -16,7 +16,6 @@ import {
   Users,
   RefreshCw,
   Bell,
-  BellOff,
   Home,
   Trophy,
   UsersRound,
@@ -1174,7 +1173,7 @@ play_url: playUrl.trim() || null
               onClick={enableNotifications}
               disabled={notificationLoading || notificationsEnabled}
             >
-              {notificationsEnabled ? <Bell size={17} /> : <BellOff size={17} />}
+              {notificationsEnabled ? "🔔" : "🔕"}
               {notificationLoading
                 ? "Attendi..."
                 : notificationsEnabled
@@ -1862,7 +1861,7 @@ play_url: playUrl.trim() || null
               <p><strong>Ruolo</strong><span>{isAdmin ? "Amministratore" : isExpert ? "Tipster approvato" : "Utente"}</span></p>
               <p><strong>Notifiche</strong><span>{notificationsEnabled ? "Attive su questo dispositivo" : "Non attive"}</span></p>
               <button className="login-btn" onClick={enableNotifications} disabled={notificationLoading || notificationsEnabled}>
-                {notificationsEnabled ? <Bell size={17} /> : <BellOff size={17} />} {notificationsEnabled ? "Notifiche attive" : "Attiva notifiche"}
+                {notificationsEnabled ? "🔔" : "🔕"} {notificationsEnabled ? "Notifiche attive" : "Attiva notifiche"}
               </button>
             </article>
           </section>
