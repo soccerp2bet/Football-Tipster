@@ -1482,15 +1482,22 @@ play_url: playUrl.trim() || null
                         Screenshot originale
                       </strong>
                       {play.originalImageUrl || play.imageUrl ? (
-                        <img
-                          src={play.originalImageUrl || play.imageUrl}
-                          alt="Screenshot originale della giocata"
-                          style={{
-                            width: "100%",
-                            borderRadius: "12px",
-                            objectFit: "contain"
-                          }}
-                        />
+                        <a
+                          href={play.originalImageUrl || play.imageUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ display: "block", cursor: "zoom-in" }}
+                        >
+                          <img
+                            src={play.originalImageUrl || play.imageUrl}
+                            alt="Screenshot originale della giocata - tocca per aprire"
+                            style={{
+                              width: "100%",
+                              borderRadius: "12px",
+                              objectFit: "contain"
+                            }}
+                          />
+                        </a>
                       ) : (
                         <p>Immagine non disponibile.</p>
                       )}
@@ -1501,15 +1508,22 @@ play_url: playUrl.trim() || null
                           Screenshot aggiornato
                         </strong>
                         {play.imageUrl ? (
-                          <img
-                            src={play.imageUrl}
-                            alt="Screenshot aggiornato della giocata"
-                            style={{
-                              width: "100%",
-                              borderRadius: "12px",
-                              objectFit: "contain"
-                            }}
-                          />
+                          <a
+                            href={play.imageUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ display: "block", cursor: "zoom-in" }}
+                          >
+                            <img
+                              src={play.imageUrl}
+                              alt="Screenshot aggiornato della giocata - tocca per aprire"
+                              style={{
+                                width: "100%",
+                                borderRadius: "12px",
+                                objectFit: "contain"
+                              }}
+                            />
+                          </a>
                         ) : (
                           <p>Immagine non disponibile.</p>
                         )}
