@@ -1174,7 +1174,7 @@ play_url: playUrl.trim() || null
               onClick={enableNotifications}
               disabled={notificationLoading || notificationsEnabled}
             >
-              {notificationsEnabled ? "🔔" : "🔕"}
+              <span style={{ fontSize: "20px", lineHeight: 1 }}>{notificationsEnabled ? "🔔" : "🔕"}</span>
               {notificationLoading
                 ? "Attendi..."
                 : notificationsEnabled
@@ -1862,7 +1862,7 @@ play_url: playUrl.trim() || null
               <p><strong>Ruolo</strong><span>{isAdmin ? "Amministratore" : isExpert ? "Tipster approvato" : "Utente"}</span></p>
               <p><strong>Notifiche</strong><span>{notificationsEnabled ? "Attive su questo dispositivo" : "Non attive"}</span></p>
               <button className="login-btn" style={{ padding: "7px 10px", fontSize: "12px", background: "#eaf8ef", border: "1px solid #b9e5c7", color: "#176b3a", borderRadius: "10px" }} onClick={enableNotifications} disabled={notificationLoading || notificationsEnabled}>
-                {notificationsEnabled ? "🔔" : "🔕"} {notificationsEnabled ? "Notifiche attive" : "Attiva notifiche"}
+                <span style={{ fontSize: "20px", lineHeight: 1 }}>{notificationsEnabled ? "🔔" : "🔕"}</span> {notificationsEnabled ? "Notifiche attive" : "Attiva notifiche"}
               </button>
             </article>
           </section>
