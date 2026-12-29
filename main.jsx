@@ -80,6 +80,7 @@ function App() {
   const [editingPlayId, setEditingPlayId] = useState(null);
   const [replacementImage, setReplacementImage] = useState(null);
   const [replacementResult, setReplacementResult] = useState("won");
+  const [updateComment, setUpdateComment] = useState("");
   const [updatingPlay, setUpdatingPlay] = useState(false);
 
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
@@ -924,7 +925,7 @@ play_url: playUrl.trim() || null
 
       const { error: updateError } = await supabase
         .from("plays")
-        .update({ image_path: newPath, result: replacementResult })
+        .update({ image_path: newPath, result: replacementResult, update_comment: updateComment.trim() || null })
         .eq("id", play.id);
       if (updateError) throw updateError;
 
@@ -960,6 +961,7 @@ play_url: playUrl.trim() || null
 
       setEditingPlayId(null);
       setReplacementImage(null);
+      setUpdateComment("");
       setMessage("Giocata aggiornata correttamente.");
       await loadPlays();
     } catch (error) {
@@ -1485,14 +1487,21 @@ play_url: playUrl.trim() || null
 
                   <p>
                     Esito:{" "}
-                    {play.result === "pending"
-                      ? "In attesa"
-                      : play.result === "won"
-                        ? "Vinta"
-                        : play.result === "lost"
-                          ? "Persa"
-                          : "Annullata"}
+                    <strong style={{
+                      color: play.result === "won" ? "#16C784" : play.result === "lost" ? "#F04444" : play.result === "void" ? "#A1A1AA" : "#F5B942",
+                      fontWeight: 800,
+                      textTransform: "uppercase"
+                    }}>
+                      {play.result === "pending" ? "In attesa" : play.result === "won" ? "Vinta" : play.result === "lost" ? "Persa" : "Annullata"}
+                    </strong>
                   </p>
+
+                  {play.update_comment && (
+                    <div className="play-update-comment" style={{ marginTop: "10px", padding: "10px 12px", borderRadius: "10px", background: "rgba(255,255,255,0.06)", borderLeft: "3px solid #16C784" }}>
+                      <strong>Commento aggiornamento</strong>
+                      <p style={{ margin: "5px 0 0", whiteSpace: "pre-wrap" }}>{play.update_comment}</p>
+                    </div>
+                  )}
 
                   <button
                     className="login-btn"
@@ -1528,6 +1537,17 @@ play_url: playUrl.trim() || null
                               <option value="void">Annullata</option>
                             </select>
                           </label>
+                          <label style={{ display: "block", marginTop: "10px" }}>
+                            Commento aggiornamento (facoltativo)
+                            <textarea
+                              value={updateComment}
+                              onChange={e => setUpdateComment(e.target.value)}
+                              placeholder="Scrivi un aggiornamento sulla giocata..."
+                              rows={3}
+                              maxLength={500}
+                              style={{ width: "100%", marginTop: "6px", resize: "vertical" }}
+                            />
+                          </label>
                           <button
                             className="primary-btn"
                             onClick={() => updatePlay(play)}
@@ -1538,7 +1558,7 @@ play_url: playUrl.trim() || null
                           </button>
                           <button
                             className="login-btn"
-                            onClick={() => { setEditingPlayId(null); setReplacementImage(null); }}
+                            onClick={() => { setEditingPlayId(null); setReplacementImage(null); setUpdateComment(""); }}
                             disabled={updatingPlay}
                             style={{ marginTop: "8px" }}
                           >
@@ -1551,6 +1571,7 @@ play_url: playUrl.trim() || null
                           onClick={() => {
                             setEditingPlayId(play.id);
                             setReplacementImage(null);
+                            setUpdateComment("");
                             setReplacementResult(play.result === "pending" ? "won" : play.result);
                           }}
                           style={{ display: "block", marginTop: "12px" }}
