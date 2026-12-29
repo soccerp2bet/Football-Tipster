@@ -67,6 +67,7 @@ function App() {
   const [plays, setPlays] = useState([]);
   const [users, setUsers] = useState([]);
   const [showUsers, setShowUsers] = useState(false);
+  const [deletingUserId, setDeletingUserId] = useState(null);
 
   const [tipsterRequests, setTipsterRequests] = useState([]);
   const [myTipsterRequest, setMyTipsterRequest] = useState(null);
@@ -352,6 +353,43 @@ function App() {
     }
 
     setUsers(data || []);
+  }
+
+  async function deleteUserAccount(user) {
+    if (!isAdmin || !session?.access_token) {
+      setMessage("Operazione riservata all'amministratore.");
+      return;
+    }
+
+    if (user.id === session.user.id || user.account_role === "admin") {
+      setMessage("Gli account amministratore sono protetti.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Vuoi eliminare definitivamente l'account ${user.email}? Verranno rimossi anche i suoi contenuti e i dati collegati. L'operazione non può essere annullata.`
+    );
+    if (!confirmed) return;
+
+    setDeletingUserId(user.id);
+    setMessage("");
+
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        "admin-delete-user",
+        { body: { userId: user.id } }
+      );
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      setMessage("Account eliminato correttamente.");
+      await loadUsers();
+    } catch (error) {
+      setMessage("Errore eliminazione account: " + (error?.message || "Errore sconosciuto."));
+    } finally {
+      setDeletingUserId(null);
+    }
   }
 
   async function loadMyTipsterRequest() {
@@ -1592,6 +1630,15 @@ play_url: playUrl.trim() || null
                         <strong>Esperto approvato:</strong>{" "}
                         {user.expert_approved ? "Sì" : "No"}
                       </p>
+                      {user.id !== session?.user?.id && user.account_role !== "admin" && (
+                        <button
+                          className="delete-user-btn"
+                          onClick={() => deleteUserAccount(user)}
+                          disabled={deletingUserId !== null}
+                        >
+                          {deletingUserId === user.id ? "Eliminazione..." : "Elimina account"}
+                        </button>
+                      )}
                     </article>
                   ))}
                 </div>
