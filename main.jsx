@@ -1363,7 +1363,7 @@ play_url: playUrl.trim() || null
 
           {homeAnnouncement && (
             <div className="home-announcement" role="status" aria-label="Messaggio di benvenuto" style={{ overflow: "hidden", whiteSpace: "nowrap", margin: "14px 0 20px", padding: "12px 0", borderRadius: "12px", background: "#ffffff", border: "1px solid rgba(91, 220, 145, .45)" }}>
-              <div style={{ display: "inline-block", minWidth: "100%", paddingLeft: "100%", animation: "homeAnnouncementScroll 22s linear infinite", color: "#173326", fontWeight: 900, fontSize: "16px", letterSpacing: ".4px" }}>
+              <div style={{ display: "inline-block", minWidth: "100%", paddingLeft: "100%", animation: "homeAnnouncementScroll 36s linear infinite", color: "#173326", fontWeight: 900, fontSize: "16px", letterSpacing: ".4px" }}>
                 {homeAnnouncement}
               </div>
               <style>{`@keyframes homeAnnouncementScroll { from { transform: translateX(0); } to { transform: translateX(-100%); } } @media (prefers-reduced-motion: reduce) { .home-announcement > div { animation: none !important; padding-left: 0 !important; text-align: center; } }`}</style>
