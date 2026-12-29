@@ -60,6 +60,14 @@ Deno.serve(async (req) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
+    // Diagnostica temporanea: legge il ruolo PostgreSQL e i permessi effettivi.
+    const { data: permissionDiagnostics, error: diagnosticsError } = await adminClient
+      .rpc("debug_admin_delete_permissions");
+    console.log("admin-delete-user permission diagnostics:", {
+      data: permissionDiagnostics,
+      error: diagnosticsError?.message ?? null,
+    });
+
     const { data: authData, error: authError } = await authClient.auth.getUser(jwt);
     if (authError || !authData.user) {
       return json(401, { error: "Sessione non valida." });
