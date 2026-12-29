@@ -1681,14 +1681,14 @@ play_url: playUrl.trim() || null
     display: block;
     text-align: center;
     margin-top: 10px;
-    padding: 17px 18px;
+    padding: 14px 16px;
     border: 1px solid rgba(125, 255, 190, .65);
-    border-radius: 16px;
+    border-radius: 14px;
     background: linear-gradient(110deg, #087b62, #13a875 52%, #087b62);
     color: #fff;
     font-weight: 900;
-    font-size: 18px;
-    letter-spacing: 1.2px;
+    font-size: 16px;
+    letter-spacing: .9px;
     text-decoration: none;
     animation: registerPulse 2.4s ease-in-out infinite;
     transition: transform .2s ease, filter .2s ease;
