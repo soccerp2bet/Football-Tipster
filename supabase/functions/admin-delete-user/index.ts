@@ -136,6 +136,7 @@ Deno.serve(async (req) => {
 
     return json(200, { success: true });
   } catch (error) {
+    console.error("admin-delete-user failed:", error);
     return json(500, {
       error: error instanceof Error ? error.message : "Errore durante l'eliminazione dell'account.",
     });
