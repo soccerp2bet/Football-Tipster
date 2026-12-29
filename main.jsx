@@ -77,6 +77,10 @@ function App() {
   const [description, setDescription] = useState("");
   const [playUrl, setPlayUrl] = useState("");
   const [publishing, setPublishing] = useState(false);
+  const [editingPlayId, setEditingPlayId] = useState(null);
+  const [replacementImage, setReplacementImage] = useState(null);
+  const [replacementResult, setReplacementResult] = useState("won");
+  const [updatingPlay, setUpdatingPlay] = useState(false);
 
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const [notificationLoading, setNotificationLoading] = useState(false);
@@ -885,6 +889,87 @@ play_url: playUrl.trim() || null
     }
   }
 
+  async function updatePlay(play) {
+    if (!isAdmin) {
+      setMessage("Operazione riservata all'amministratore.");
+      return;
+    }
+    if (!replacementImage) {
+      setMessage("Seleziona lo screenshot finale dalla galleria.");
+      return;
+    }
+    if (!["won", "lost", "void"].includes(replacementResult)) {
+      setMessage("Seleziona un esito valido.");
+      return;
+    }
+
+    setUpdatingPlay(true);
+    setMessage("");
+    let newPath = null;
+
+    try {
+      const extension = replacementImage.name.split(".").pop().toLowerCase();
+      if (!["jpg", "jpeg", "png", "webp"].includes(extension)) {
+        throw new Error("Formato immagine non supportato.");
+      }
+      if (replacementImage.size > 10 * 1024 * 1024) {
+        throw new Error("L'immagine supera il limite di 10 MB.");
+      }
+
+      newPath = `${session.user.id}/${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage
+        .from("giocate")
+        .upload(newPath, replacementImage, { contentType: replacementImage.type });
+      if (uploadError) throw uploadError;
+
+      const { error: updateError } = await supabase
+        .from("plays")
+        .update({ image_path: newPath, result: replacementResult })
+        .eq("id", play.id);
+      if (updateError) throw updateError;
+
+      if (play.image_path) {
+        const { error: removeError } = await supabase.storage
+          .from("giocate")
+          .remove([play.image_path]);
+        if (removeError) console.error("Vecchia immagine non rimossa:", removeError);
+      }
+
+      const labels = { won: "Vinta 🟢", lost: "Persa 🔴", void: "Annullata ⚪" };
+      try {
+        const { data: authorProfile } = await supabase
+          .from("profiles")
+          .select("username")
+          .eq("id", play.user_id)
+          .maybeSingle();
+        const tipsterName = authorProfile?.username || "Tipster";
+        const { error: notificationError } = await supabase.functions.invoke(
+          "send-play-notification",
+          {
+            body: {
+              title: `⚽ Giocata aggiornata di ${tipsterName}`,
+              body: `Esito finale: ${labels[replacementResult]}`,
+              url: `https://football-tipster-3f8h.vercel.app/`
+            }
+          }
+        );
+        if (notificationError) console.error("Errore notifica aggiornamento:", notificationError);
+      } catch (notificationError) {
+        console.error("Errore notifica aggiornamento:", notificationError);
+      }
+
+      setEditingPlayId(null);
+      setReplacementImage(null);
+      setMessage("Giocata aggiornata correttamente.");
+      await loadPlays();
+    } catch (error) {
+      if (newPath) await supabase.storage.from("giocate").remove([newPath]);
+      setMessage("Errore aggiornamento giocata: " + (error?.message || "Errore sconosciuto."));
+    } finally {
+      setUpdatingPlay(false);
+    }
+  }
+
   async function deletePlay(play) {
     if (!isAdmin) {
       setMessage("Non sei autorizzato.");
@@ -1420,6 +1505,61 @@ play_url: playUrl.trim() || null
                     {play.likeCount}
                   </button>
 
+                  {isAdmin && (
+                    <div style={{ marginTop: "12px" }}>
+                      {editingPlayId === play.id ? (
+                        <div className="feature-card" style={{ marginTop: "10px" }}>
+                          <label>
+                            Nuovo screenshot finale
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              onChange={e => setReplacementImage(e.target.files?.[0] || null)}
+                            />
+                          </label>
+                          <label style={{ display: "block", marginTop: "10px" }}>
+                            Esito finale
+                            <select
+                              value={replacementResult}
+                              onChange={e => setReplacementResult(e.target.value)}
+                            >
+                              <option value="won">Vinta</option>
+                              <option value="lost">Persa</option>
+                              <option value="void">Annullata</option>
+                            </select>
+                          </label>
+                          <button
+                            className="primary-btn"
+                            onClick={() => updatePlay(play)}
+                            disabled={updatingPlay || !replacementImage}
+                            style={{ marginTop: "12px" }}
+                          >
+                            {updatingPlay ? "Aggiornamento..." : "CONFERMA AGGIORNAMENTO"}
+                          </button>
+                          <button
+                            className="login-btn"
+                            onClick={() => { setEditingPlayId(null); setReplacementImage(null); }}
+                            disabled={updatingPlay}
+                            style={{ marginTop: "8px" }}
+                          >
+                            Annulla
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          className="login-btn"
+                          onClick={() => {
+                            setEditingPlayId(play.id);
+                            setReplacementImage(null);
+                            setReplacementResult(play.result === "pending" ? "won" : play.result);
+                          }}
+                          style={{ display: "block", marginTop: "12px" }}
+                        >
+                          AGGIORNA GIOCATA
+                        </button>
+                      )}
+                    </div>
+                  )}
           {isAdmin && (
                     <button
                       className="login-btn"
