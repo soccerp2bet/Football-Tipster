@@ -90,8 +90,8 @@ function App() {
   const [followCounts, setFollowCounts] = useState({});
   const [followerLists, setFollowerLists] = useState({});
   const [loadingTipsters, setLoadingTipsters] = useState(false);
-  const [homeAnnouncement, setHomeAnnouncement] = useState("👋 BENVENUTO SU FOOTBALL TIPSTER! ⚽　　|　　🔍 ANALISI APPROFONDITE DELLE PARTITE　　|　　🎯 PRONOSTICI E CONSIGLI　　|　　⚽ PREVIEW DEI BIG MATCH　　|　　📊 STATISTICHE E DATI　　|　　🏆 RISULTATI E AGGIORNAMENTI　　|　　🔥 NUOVE GIOCATE DEI NOSTRI TIPSTER　　|　　💡 ANALISI DI CORNER, GOL E CARTELLINI");
-  const [announcementDraft, setAnnouncementDraft] = useState("👋 BENVENUTO SU FOOTBALL TIPSTER! ⚽　　|　　🔍 ANALISI APPROFONDITE DELLE PARTITE　　|　　🎯 PRONOSTICI E CONSIGLI　　|　　⚽ PREVIEW DEI BIG MATCH　　|　　📊 STATISTICHE E DATI　　|　　🏆 RISULTATI E AGGIORNAMENTI　　|　　🔥 NUOVE GIOCATE DEI NOSTRI TIPSTER　　|　　💡 ANALISI DI CORNER, GOL E CARTELLINI");
+  const [homeAnnouncement, setHomeAnnouncement] = useState("👋 BENVENUTO SU FOOTBALL TIPSTER! ⚽　　|　　🔍 ANALISI APPROFONDITE DELLE PARTITE　　|　　🎯 PRONOSTICI E CONSIGLI　　|　　⚽ PREVIEW DEI BIG MATCH　　|　　📊 STATISTICHE E DATI　　|　　🏆 RISULTATI E AGGIORNAMENTI　　|　　🔥 NUOVE GIOCATE DEI NOSTRI TIPSTER　　|　　💡 ANALISI DI CORNER, GOL E CARTELLINI　　|　　🔞 IL GIOCO È VIETATO AI MINORI DI 18 ANNI. GIOCA CON RESPONSABILITÀ.");
+  const [announcementDraft, setAnnouncementDraft] = useState("👋 BENVENUTO SU FOOTBALL TIPSTER! ⚽　　|　　🔍 ANALISI APPROFONDITE DELLE PARTITE　　|　　🎯 PRONOSTICI E CONSIGLI　　|　　⚽ PREVIEW DEI BIG MATCH　　|　　📊 STATISTICHE E DATI　　|　　🏆 RISULTATI E AGGIORNAMENTI　　|　　🔥 NUOVE GIOCATE DEI NOSTRI TIPSTER　　|　　💡 ANALISI DI CORNER, GOL E CARTELLINI　　|　　🔞 IL GIOCO È VIETATO AI MINORI DI 18 ANNI. GIOCA CON RESPONSABILITÀ.");
   const [savingAnnouncement, setSavingAnnouncement] = useState(false);
 
   useEffect(() => {
@@ -1362,8 +1362,8 @@ play_url: playUrl.trim() || null
           </section>
 
           {homeAnnouncement && (
-            <div className="home-announcement" role="status" aria-label="Messaggio di benvenuto" style={{ overflow: "hidden", whiteSpace: "nowrap", margin: "14px 0 20px", padding: "12px 0", borderRadius: "12px", background: "linear-gradient(100deg, #10251c, #174a32, #10251c)", border: "1px solid rgba(91, 220, 145, .45)" }}>
-              <div style={{ display: "inline-block", minWidth: "100%", paddingLeft: "100%", animation: "homeAnnouncementScroll 18s linear infinite", color: "#ffffff", fontWeight: 900, fontSize: "16px", letterSpacing: ".4px" }}>
+            <div className="home-announcement" role="status" aria-label="Messaggio di benvenuto" style={{ overflow: "hidden", whiteSpace: "nowrap", margin: "14px 0 20px", padding: "12px 0", borderRadius: "12px", background: "#ffffff", border: "1px solid rgba(91, 220, 145, .45)" }}>
+              <div style={{ display: "inline-block", minWidth: "100%", paddingLeft: "100%", animation: "homeAnnouncementScroll 22s linear infinite", color: "#173326", fontWeight: 900, fontSize: "16px", letterSpacing: ".4px" }}>
                 {homeAnnouncement}
               </div>
               <style>{`@keyframes homeAnnouncementScroll { from { transform: translateX(0); } to { transform: translateX(-100%); } } @media (prefers-reduced-motion: reduce) { .home-announcement > div { animation: none !important; padding-left: 0 !important; text-align: center; } }`}</style>
