@@ -1,0 +1,132 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const json = (status: number, body: Record<string, unknown>) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+  if (req.method !== "POST") return json(405, { error: "Metodo non consentito." });
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
+    return json(500, { error: "Configurazione server incompleta." });
+  }
+
+  const authHeader = req.headers.get("Authorization") || "";
+  const jwt = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+  if (!jwt) return json(401, { error: "Autenticazione richiesta." });
+
+  const authClient = createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const { data: authData, error: authError } = await authClient.auth.getUser(jwt);
+  if (authError || !authData.user) return json(401, { error: "Sessione non valida." });
+
+  const callerId = authData.user.id;
+  const { data: callerRole, error: callerRoleError } = await adminClient
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", callerId)
+    .eq("role", "admin")
+    .maybeSingle();
+
+  if (callerRoleError || !callerRole) {
+    return json(403, { error: "Solo l'amministratore può eliminare account." });
+  }
+
+  let body: { userId?: string };
+  try {
+    body = await req.json();
+  } catch {
+    return json(400, { error: "Richiesta non valida." });
+  }
+
+  const targetId = body.userId;
+  if (!targetId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetId)) {
+    return json(400, { error: "ID utente non valido." });
+  }
+  if (targetId === callerId) {
+    return json(403, { error: "Non puoi eliminare il tuo account amministratore." });
+  }
+
+  const [{ data: targetRole, error: targetRoleError }, { data: targetProfile, error: targetProfileError }] =
+    await Promise.all([
+      adminClient.from("user_roles").select("role").eq("user_id", targetId).eq("role", "admin").maybeSingle(),
+      adminClient.from("profiles").select("role").eq("id", targetId).maybeSingle(),
+    ]);
+
+  if (targetRoleError || targetProfileError) {
+    return json(500, { error: "Impossibile verificare il ruolo dell'account da eliminare." });
+  }
+  if (targetRole || targetProfile?.role === "admin") {
+    return json(403, { error: "Gli account amministratore sono protetti e non possono essere eliminati." });
+  }
+
+  const fail = (step: string, error: { message: string } | null) => {
+    if (error) throw new Error(step + ": " + error.message);
+  };
+
+  try {
+    // Recupera ed elimina prima le immagini della persona dal bucket privato.
+    const { data: userPlays, error: playsReadError } = await adminClient
+      .from("plays")
+      .select("image_path")
+      .eq("user_id", targetId);
+    fail("Lettura giocate", playsReadError);
+
+    const imagePaths = (userPlays || [])
+      .map((item) => item.image_path)
+      .filter((path): path is string => typeof path === "string" && path.length > 0);
+
+    if (imagePaths.length) {
+      const { error } = await adminClient.storage.from("giocate").remove(imagePaths);
+      fail("Eliminazione immagini", error);
+    }
+
+    // Rimuove i dati dipendenti prima del profilo e dell'account Auth.
+    const operations = [
+      adminClient.from("plays").delete().eq("user_id", targetId),
+      adminClient.from("predictions").delete().eq("expert_id", targetId),
+      adminClient.from("likes").delete().eq("user_id", targetId),
+      adminClient.from("play_likes").delete().eq("user_id", targetId),
+      adminClient.from("play_views").delete().eq("user_id", targetId),
+      adminClient.from("invited_visitors").delete().eq("user_id", targetId),
+      adminClient.from("push_subscriptions").delete().eq("user_id", targetId),
+      adminClient.from("tipster_follows").delete().or(`follower_id.eq.${targetId},tipster_id.eq.${targetId}`),
+      adminClient.from("tipster_requests").delete().or(`user_id.eq.${targetId},reviewed_by.eq.${targetId}`),
+      adminClient.from("invite_codes").update({ redeemed_by: null }).eq("redeemed_by", targetId),
+      adminClient.from("user_roles").delete().eq("user_id", targetId),
+      adminClient.from("profiles").delete().eq("id", targetId),
+    ];
+
+    const results = await Promise.all(operations);
+    const failed = results.find((result) => result.error);
+    if (failed?.error) throw new Error("Pulizia dati: " + failed.error.message);
+
+    const { error: authDeleteError } = await adminClient.auth.admin.deleteUser(targetId);
+    fail("Eliminazione account Auth", authDeleteError);
+
+    return json(200, { success: true });
+  } catch (error) {
+    return json(500, {
+      error: error instanceof Error ? error.message : "Errore durante l'eliminazione dell'account.",
+    });
+  }
+});
