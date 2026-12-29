@@ -1472,7 +1472,9 @@ play_url: playUrl.trim() || null
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                      gridTemplateColumns: play.originalImageUrl
+                        ? "repeat(2, minmax(0, 1fr))"
+                        : "1fr",
                       gap: "10px",
                       alignItems: "start"
                     }}
@@ -1553,10 +1555,10 @@ play_url: playUrl.trim() || null
                   </p>
 
                   {play.update_comment && (
-                    <div className="play-update-comment" style={{ marginTop: "10px", padding: "10px 12px", borderRadius: "10px", background: "rgba(255,255,255,0.06)", borderLeft: "3px solid #16C784" }}>
-                      <strong>Commento aggiornamento</strong>
-                      <p style={{ margin: "5px 0 0", whiteSpace: "pre-wrap" }}>{play.update_comment}</p>
-                    </div>
+                    <p className="play-update-comment" style={{ marginTop: "10px", whiteSpace: "pre-wrap" }}>
+                      <strong>Commento aggiornamento:</strong>{" "}
+                      {play.update_comment}
+                    </p>
                   )}
 
                   <button
