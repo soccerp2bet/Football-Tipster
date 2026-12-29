@@ -13,6 +13,7 @@ const json = (status: number, body: Record<string, unknown>) =>
   });
 
 Deno.serve(async (req) => {
+  try {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -139,6 +140,12 @@ Deno.serve(async (req) => {
     console.error("admin-delete-user failed:", error);
     return json(500, {
       error: error instanceof Error ? error.message : "Errore durante l'eliminazione dell'account.",
+    });
+  }
+  } catch (error) {
+    console.error("admin-delete-user unhandled error:", error);
+    return json(500, {
+      error: error instanceof Error ? error.message : "Errore interno della funzione.",
     });
   }
 });
