@@ -727,6 +727,15 @@ function App() {
           .from("giocate")
           .createSignedUrl(play.image_path, 3600);
 
+        let originalImageData = null;
+        if (play.original_image_path) {
+          const { data } = await supabase
+            .storage
+            .from("giocate")
+            .createSignedUrl(play.original_image_path, 3600);
+          originalImageData = data;
+        }
+
         const playLikes = (likes || []).filter(
           like => like.play_id === play.id
         );
@@ -735,6 +744,7 @@ function App() {
           ...play,
           author: authorsById[play.user_id] || null,
           imageUrl: imageData?.signedUrl || null,
+          originalImageUrl: originalImageData?.signedUrl || null,
           likeCount: playLikes.length,
           liked: playLikes.some(
             like => like.user_id === currentUser
@@ -925,16 +935,14 @@ play_url: playUrl.trim() || null
 
       const { error: updateError } = await supabase
         .from("plays")
-        .update({ image_path: newPath, result: replacementResult, update_comment: updateComment.trim() || null })
+        .update({
+          original_image_path: play.original_image_path || play.image_path,
+          image_path: newPath,
+          result: replacementResult,
+          update_comment: updateComment.trim() || null
+        })
         .eq("id", play.id);
       if (updateError) throw updateError;
-
-      if (play.image_path) {
-        const { error: removeError } = await supabase.storage
-          .from("giocate")
-          .remove([play.image_path]);
-        if (removeError) console.error("Vecchia immagine non rimossa:", removeError);
-      }
 
       const labels = { won: "Vinta 🟢", lost: "Persa 🔴", void: "Annullata ⚪" };
       try {
@@ -1461,19 +1469,53 @@ play_url: playUrl.trim() || null
   />
   <strong>{play.author?.username || "Tipster"}</strong>
 </div>
-                  {play.imageUrl ? (
-                    <img
-                      src={play.imageUrl}
-                      alt="Screenshot della giocata"
-                      style={{
-                        width: "100%",
-                        borderRadius: "12px",
-                        objectFit: "contain"
-                      }}
-                    />
-                  ) : (
-                    <p>Immagine non disponibile.</p>
-                  )}
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                      gap: "10px",
+                      alignItems: "start"
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <strong style={{ display: "block", marginBottom: "6px", fontSize: "13px" }}>
+                        Screenshot originale
+                      </strong>
+                      {play.originalImageUrl || play.imageUrl ? (
+                        <img
+                          src={play.originalImageUrl || play.imageUrl}
+                          alt="Screenshot originale della giocata"
+                          style={{
+                            width: "100%",
+                            borderRadius: "12px",
+                            objectFit: "contain"
+                          }}
+                        />
+                      ) : (
+                        <p>Immagine non disponibile.</p>
+                      )}
+                    </div>
+                    {play.originalImageUrl && (
+                      <div style={{ minWidth: 0 }}>
+                        <strong style={{ display: "block", marginBottom: "6px", fontSize: "13px" }}>
+                          Screenshot aggiornato
+                        </strong>
+                        {play.imageUrl ? (
+                          <img
+                            src={play.imageUrl}
+                            alt="Screenshot aggiornato della giocata"
+                            style={{
+                              width: "100%",
+                              borderRadius: "12px",
+                              objectFit: "contain"
+                            }}
+                          />
+                        ) : (
+                          <p>Immagine non disponibile.</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
 
                   <p>
                     Pubblicata il {formatDate(play.created_at)}
