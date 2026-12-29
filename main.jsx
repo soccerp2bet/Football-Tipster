@@ -1566,7 +1566,8 @@ play_url: playUrl.trim() || null
                   >
                     <Heart
                       size={19}
-                      fill={play.liked ? "currentColor" : "none"}
+                      fill={play.liked ? "#F04444" : "none"}
+                      color={play.liked ? "#F04444" : "currentColor"}
                     />
                     {play.likeCount}
                   </button>
