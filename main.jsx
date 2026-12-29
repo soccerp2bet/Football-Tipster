@@ -1555,8 +1555,7 @@ play_url: playUrl.trim() || null
                   </p>
 
                   {play.update_comment && (
-                    <p className="play-update-comment" style={{ marginTop: "10px", whiteSpace: "pre-wrap" }}>
-                      <strong>Commento aggiornamento:</strong>{" "}
+                    <p className="play-update-comment" style={{ marginTop: "10px", whiteSpace: "pre-wrap", color: "#FFFFFF" }}>
                       {play.update_comment}
                     </p>
                   )}
