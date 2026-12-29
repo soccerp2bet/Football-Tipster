@@ -90,8 +90,8 @@ function App() {
   const [followCounts, setFollowCounts] = useState({});
   const [followerLists, setFollowerLists] = useState({});
   const [loadingTipsters, setLoadingTipsters] = useState(false);
-  const [homeAnnouncement, setHomeAnnouncement] = useState("👋 BENVENUTO SU FOOTBALL TIPSTER! ⚽");
-  const [announcementDraft, setAnnouncementDraft] = useState("👋 BENVENUTO SU FOOTBALL TIPSTER! ⚽");
+  const [homeAnnouncement, setHomeAnnouncement] = useState("👋 BENVENUTO SU FOOTBALL TIPSTER! ⚽　　|　　🔍 ANALISI APPROFONDITE DELLE PARTITE　　|　　🎯 PRONOSTICI E CONSIGLI　　|　　⚽ PREVIEW DEI BIG MATCH　　|　　📊 STATISTICHE E DATI　　|　　🏆 RISULTATI E AGGIORNAMENTI　　|　　🔥 NUOVE GIOCATE DEI NOSTRI TIPSTER　　|　　💡 ANALISI DI CORNER, GOL E CARTELLINI");
+  const [announcementDraft, setAnnouncementDraft] = useState("👋 BENVENUTO SU FOOTBALL TIPSTER! ⚽　　|　　🔍 ANALISI APPROFONDITE DELLE PARTITE　　|　　🎯 PRONOSTICI E CONSIGLI　　|　　⚽ PREVIEW DEI BIG MATCH　　|　　📊 STATISTICHE E DATI　　|　　🏆 RISULTATI E AGGIORNAMENTI　　|　　🔥 NUOVE GIOCATE DEI NOSTRI TIPSTER　　|　　💡 ANALISI DI CORNER, GOL E CARTELLINI");
   const [savingAnnouncement, setSavingAnnouncement] = useState(false);
 
   useEffect(() => {
@@ -1934,7 +1934,7 @@ play_url: playUrl.trim() || null
                   value={announcementDraft}
                   onChange={e => setAnnouncementDraft(e.target.value)}
                   rows={2}
-                  maxLength={180}
+                  maxLength={500}
                   placeholder="Scrivi il messaggio da mostrare nella Home"
                   style={{ width: "100%", margin: "10px 0", padding: "12px", borderRadius: "10px", boxSizing: "border-box" }}
                 />
