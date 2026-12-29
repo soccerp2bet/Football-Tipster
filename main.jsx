@@ -1247,7 +1247,7 @@ play_url: playUrl.trim() || null
               </button>
             </div>
 
-            {(isAdmin || isExpert) && (
+            {isExpert && (
               <form
                 className="auth-card"
                 onSubmit={publishPlay}
