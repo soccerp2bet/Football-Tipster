@@ -90,6 +90,9 @@ function App() {
   const [followCounts, setFollowCounts] = useState({});
   const [followerLists, setFollowerLists] = useState({});
   const [loadingTipsters, setLoadingTipsters] = useState(false);
+  const [homeAnnouncement, setHomeAnnouncement] = useState("👋 BENVENUTO SU FOOTBALL TIPSTER! ⚽");
+  const [announcementDraft, setAnnouncementDraft] = useState("👋 BENVENUTO SU FOOTBALL TIPSTER! ⚽");
+  const [savingAnnouncement, setSavingAnnouncement] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -108,6 +111,7 @@ function App() {
 
   useEffect(() => {
     if (session) {
+      loadHomeAnnouncement();
       loadAccount();
       loadPlays();
       loadMyTipsterRequest();
@@ -304,6 +308,41 @@ function App() {
       setMessage(error.message || "Non è stato possibile aggiornare la password.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function loadHomeAnnouncement() {
+    const { data, error } = await supabase
+      .from("home_announcement")
+      .select("message")
+      .eq("id", 1)
+      .maybeSingle();
+    if (error) {
+      console.error("Errore caricamento messaggio di benvenuto:", error);
+      return;
+    }
+    if (data?.message) {
+      setHomeAnnouncement(data.message);
+      setAnnouncementDraft(data.message);
+    }
+  }
+
+  async function saveHomeAnnouncement() {
+    if (!isAdmin) return;
+    setSavingAnnouncement(true);
+    setMessage("");
+    try {
+      const { error } = await supabase
+        .from("home_announcement")
+        .update({ message: announcementDraft.trim(), updated_at: new Date().toISOString() })
+        .eq("id", 1);
+      if (error) throw error;
+      setHomeAnnouncement(announcementDraft.trim());
+      setMessage("Messaggio dello striscione aggiornato.");
+    } catch (error) {
+      setMessage(error.message || "Errore durante il salvataggio del messaggio.");
+    } finally {
+      setSavingAnnouncement(false);
     }
   }
 
@@ -1322,6 +1361,15 @@ play_url: playUrl.trim() || null
             <p>Benvenuto su Football Tipster.</p>
           </section>
 
+          {homeAnnouncement && (
+            <div className="home-announcement" role="status" aria-label="Messaggio di benvenuto" style={{ overflow: "hidden", whiteSpace: "nowrap", margin: "14px 0 20px", padding: "12px 0", borderRadius: "12px", background: "linear-gradient(100deg, #10251c, #174a32, #10251c)", border: "1px solid rgba(91, 220, 145, .45)" }}>
+              <div style={{ display: "inline-block", minWidth: "100%", paddingLeft: "100%", animation: "homeAnnouncementScroll 18s linear infinite", color: "#ffffff", fontWeight: 900, fontSize: "16px", letterSpacing: ".4px" }}>
+                {homeAnnouncement}
+              </div>
+              <style>{`@keyframes homeAnnouncementScroll { from { transform: translateX(0); } to { transform: translateX(-100%); } } @media (prefers-reduced-motion: reduce) { .home-announcement > div { animation: none !important; padding-left: 0 !important; text-align: center; } }`}</style>
+            </div>
+          )}
+
           <section className="section" id="tipster-directory" style={{ display: activeTab === "tipster" ? "block" : "none" }}>
             <div className="section-heading">
               <div>
@@ -1879,6 +1927,21 @@ play_url: playUrl.trim() || null
 
                 <Shield size={25} />
               </div>
+
+              <article className="feature-card" style={{ marginBottom: "18px" }}>
+                <h3>📢 Messaggio striscione Home</h3>
+                <textarea
+                  value={announcementDraft}
+                  onChange={e => setAnnouncementDraft(e.target.value)}
+                  rows={2}
+                  maxLength={180}
+                  placeholder="Scrivi il messaggio da mostrare nella Home"
+                  style={{ width: "100%", margin: "10px 0", padding: "12px", borderRadius: "10px", boxSizing: "border-box" }}
+                />
+                <button className="primary-btn" onClick={saveHomeAnnouncement} disabled={savingAnnouncement || !announcementDraft.trim()}>
+                  {savingAnnouncement ? "Salvataggio..." : "Salva messaggio"}
+                </button>
+              </article>
 
               <button
                 className="primary-btn"
