@@ -1668,8 +1668,8 @@ play_url: playUrl.trim() || null
 
 <style>{`
   @keyframes registerPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(87, 226, 151, .28), 0 5px 18px rgba(0, 0, 0, .22); }
-    50% { box-shadow: 0 0 0 6px rgba(87, 226, 151, 0), 0 5px 24px rgba(40, 210, 135, .38); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(210, 20, 35, .22), 0 5px 18px rgba(0, 0, 0, .22); }
+    50% { box-shadow: 0 0 0 6px rgba(210, 20, 35, 0), 0 5px 24px rgba(190, 0, 20, .22); }
   }
   @keyframes registerShine {
     0% { transform: translateX(-140%) skewX(-20deg); }
@@ -1682,10 +1682,10 @@ play_url: playUrl.trim() || null
     text-align: center;
     margin-top: 10px;
     padding: 14px 16px;
-    border: 1px solid rgba(125, 255, 190, .65);
+    border: 1px solid rgba(190, 0, 20, .45);
     border-radius: 14px;
-    background: linear-gradient(110deg, #087b62, #13a875 52%, #087b62);
-    color: #fff;
+    background: linear-gradient(110deg, #ffffff, #fffafa 52%, #ffffff);
+    color: #c8102e;
     font-weight: 900;
     font-size: 16px;
     letter-spacing: .9px;
@@ -1700,7 +1700,7 @@ play_url: playUrl.trim() || null
     left: 0;
     width: 35%;
     height: 160%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent);
+    background: linear-gradient(90deg, transparent, rgba(200,16,46,.13), transparent);
     animation: registerShine 3.2s ease-in-out infinite;
     pointer-events: none;
   }
