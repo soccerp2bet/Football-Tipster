@@ -1170,6 +1170,7 @@ play_url: playUrl.trim() || null
           <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
             <button
               className="login-btn"
+              style={{ padding: "7px 10px", fontSize: "12px", background: "#eaf8ef", border: "1px solid #b9e5c7", color: "#176b3a", borderRadius: "10px" }}
               onClick={enableNotifications}
               disabled={notificationLoading || notificationsEnabled}
             >
@@ -1860,7 +1861,7 @@ play_url: playUrl.trim() || null
               <p><strong>Email</strong><span>{session?.user?.email || "—"}</span></p>
               <p><strong>Ruolo</strong><span>{isAdmin ? "Amministratore" : isExpert ? "Tipster approvato" : "Utente"}</span></p>
               <p><strong>Notifiche</strong><span>{notificationsEnabled ? "Attive su questo dispositivo" : "Non attive"}</span></p>
-              <button className="login-btn" onClick={enableNotifications} disabled={notificationLoading || notificationsEnabled}>
+              <button className="login-btn" style={{ padding: "7px 10px", fontSize: "12px", background: "#eaf8ef", border: "1px solid #b9e5c7", color: "#176b3a", borderRadius: "10px" }} onClick={enableNotifications} disabled={notificationLoading || notificationsEnabled}>
                 {notificationsEnabled ? "🔔" : "🔕"} {notificationsEnabled ? "Notifiche attive" : "Attiva notifiche"}
               </button>
             </article>
