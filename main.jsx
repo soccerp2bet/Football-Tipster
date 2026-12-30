@@ -1715,8 +1715,7 @@ play_url: playUrl.trim() || null
 )}
 
                   <div className="feature-card" style={{ marginTop: "12px", marginBottom: "12px" }}>
-                    <strong style={{ display: "block", marginBottom: "10px" }}>💬 Commenti e aggiornamenti</strong>
-                    {play.comments?.length > 0 ? (
+                    {play.comments?.length > 0 && (
                       <div style={{ display: "grid", gap: "10px", marginBottom: "12px" }}>
                         {play.comments.map(comment => (
                           <div key={comment.id} style={{ borderBottom: "1px solid rgba(255,255,255,0.12)", paddingBottom: "8px" }}>
@@ -1730,13 +1729,11 @@ play_url: playUrl.trim() || null
                           </div>
                         ))}
                       </div>
-                    ) : (
-                      <p style={{ margin: "0 0 10px", opacity: 0.75 }}>Ancora nessun commento. Scrivi il primo aggiornamento!</p>
                     )}
                     <textarea
                       value={commentDrafts[play.id] || ""}
                       onChange={event => setCommentDrafts(current => ({ ...current, [play.id]: event.target.value }))}
-                      placeholder="Scrivi un commento o un aggiornamento sulla partita..."
+                      placeholder="Scrivi qui..."
                       maxLength={1000}
                       rows={2}
                       style={{ width: "100%", boxSizing: "border-box", resize: "vertical" }}
@@ -1747,7 +1744,7 @@ play_url: playUrl.trim() || null
                       disabled={!(commentDrafts[play.id] || "").trim()}
                       style={{ marginTop: "8px" }}
                     >
-                      Pubblica commento
+                      Invia
                     </button>
                   </div>
 
