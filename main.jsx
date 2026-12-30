@@ -65,6 +65,7 @@ function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isExpert, setIsExpert] = useState(false);
   const [plays, setPlays] = useState([]);
+  const [commentDrafts, setCommentDrafts] = useState({});
   const [users, setUsers] = useState([]);
   const [showUsers, setShowUsers] = useState(false);
   const [deletingUserId, setDeletingUserId] = useState(null);
@@ -746,10 +747,21 @@ function App() {
       return counts;
     }, {});
 
+    const { data: comments, error: commentsError } = await supabase
+      .from("play_comments")
+      .select("id,play_id,user_id,comment,created_at")
+      .order("created_at", { ascending: true });
+
+    if (commentsError) {
+      setMessage("Errore caricamento commenti: " + commentsError.message);
+      return;
+    }
+
     const currentUser = session?.user?.id;
-        const authorIds = [...new Set(
-      (data || []).map(play => play.user_id).filter(Boolean)
-    )];
+    const authorIds = [...new Set([
+      ...(data || []).map(play => play.user_id),
+      ...(comments || []).map(comment => comment.user_id)
+    ].filter(Boolean))];
 
     const { data: authors } = await supabase
       .from("profiles")
@@ -759,6 +771,14 @@ function App() {
     const authorsById = Object.fromEntries(
       (authors || []).map(author => [author.id, author])
     );
+    const commentsByPlayId = (comments || []).reduce((grouped, comment) => {
+      if (!grouped[comment.play_id]) grouped[comment.play_id] = [];
+      grouped[comment.play_id].push({
+        ...comment,
+        author: authorsById[comment.user_id] || null
+      });
+      return grouped;
+    }, {});
     const prepared = await Promise.all(
       (data || []).map(async play => {
         const { data: imageData } = await supabase
@@ -782,6 +802,7 @@ function App() {
         return {
           ...play,
           author: authorsById[play.user_id] || null,
+          comments: commentsByPlayId[play.id] || [],
           imageUrl: imageData?.signedUrl || null,
           originalImageUrl: originalImageData?.signedUrl || null,
           likeCount: playLikes.length,
@@ -1099,6 +1120,28 @@ play_url: playUrl.trim() || null
       setMessage("Errore nella reazione: " + result.error.message);
       await loadPlays();
     }
+  }
+
+  async function submitPlayComment(play) {
+    const userId = session?.user?.id;
+    const comment = (commentDrafts[play.id] || "").trim();
+    if (!userId || !comment) return;
+
+    const { error } = await supabase
+      .from("play_comments")
+      .insert({
+        play_id: play.id,
+        user_id: userId,
+        comment
+      });
+
+    if (error) {
+      setMessage("Errore pubblicazione commento: " + error.message);
+      return;
+    }
+
+    setCommentDrafts(current => ({ ...current, [play.id]: "" }));
+    await loadPlays();
   }
 
   async function enableNotifications() {
@@ -1670,6 +1713,43 @@ play_url: playUrl.trim() || null
     {play.description}
   </p>
 )}
+
+                  <div className="feature-card" style={{ marginTop: "12px", marginBottom: "12px" }}>
+                    <strong style={{ display: "block", marginBottom: "10px" }}>💬 Commenti e aggiornamenti</strong>
+                    {play.comments?.length > 0 ? (
+                      <div style={{ display: "grid", gap: "10px", marginBottom: "12px" }}>
+                        {play.comments.map(comment => (
+                          <div key={comment.id} style={{ borderBottom: "1px solid rgba(255,255,255,0.12)", paddingBottom: "8px" }}>
+                            <strong style={{ fontSize: "13px" }}>
+                              {comment.author?.username || "Utente"}
+                            </strong>
+                            <p style={{ margin: "4px 0", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                              {comment.comment}
+                            </p>
+                            <small style={{ opacity: 0.7 }}>{formatDate(comment.created_at)}</small>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p style={{ margin: "0 0 10px", opacity: 0.75 }}>Ancora nessun commento. Scrivi il primo aggiornamento!</p>
+                    )}
+                    <textarea
+                      value={commentDrafts[play.id] || ""}
+                      onChange={event => setCommentDrafts(current => ({ ...current, [play.id]: event.target.value }))}
+                      placeholder="Scrivi un commento o un aggiornamento sulla partita..."
+                      maxLength={1000}
+                      rows={2}
+                      style={{ width: "100%", boxSizing: "border-box", resize: "vertical" }}
+                    />
+                    <button
+                      className="login-btn"
+                      onClick={() => submitPlayComment(play)}
+                      disabled={!(commentDrafts[play.id] || "").trim()}
+                      style={{ marginTop: "8px" }}
+                    >
+                      Pubblica commento
+                    </button>
+                  </div>
 
                   <p>
                     Esito:{" "}
