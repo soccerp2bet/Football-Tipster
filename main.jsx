@@ -1680,9 +1680,6 @@ play_url: playUrl.trim() || null
                     }}
                   >
                     <div style={{ minWidth: 0 }}>
-                      <strong style={{ display: "block", marginBottom: "6px", fontSize: "13px" }}>
-                        Screenshot originale
-                      </strong>
                       {play.originalImageUrl || play.imageUrl ? (
                         <a
                           href={play.originalImageUrl || play.imageUrl}
