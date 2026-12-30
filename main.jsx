@@ -79,6 +79,9 @@ function App() {
   const [playUrl, setPlayUrl] = useState("");
   const [publishing, setPublishing] = useState(false);
   const [editingPlayId, setEditingPlayId] = useState(null);
+  const [descriptionEditPlayId, setDescriptionEditPlayId] = useState(null);
+  const [descriptionDraft, setDescriptionDraft] = useState("");
+  const [savingDescription, setSavingDescription] = useState(false);
   const [replacementImage, setReplacementImage] = useState(null);
   const [replacementResult, setReplacementResult] = useState("won");
   const [updateComment, setUpdateComment] = useState("");
@@ -960,6 +963,32 @@ play_url: playUrl.trim() || null
     }
   }
 
+  async function savePlayDescription(play) {
+    if (!isAdmin) {
+      setMessage("Operazione riservata all'amministratore.");
+      return;
+    }
+
+    setSavingDescription(true);
+    setMessage("");
+
+    const { error } = await supabase
+      .from("plays")
+      .update({ description: descriptionDraft.trim() || null })
+      .eq("id", play.id);
+
+    if (error) {
+      setMessage("Errore modifica descrizione: " + error.message);
+    } else {
+      setDescriptionEditPlayId(null);
+      setDescriptionDraft("");
+      setMessage("Descrizione modificata correttamente.");
+      await loadPlays();
+    }
+
+    setSavingDescription(false);
+  }
+
   async function updatePlay(play) {
     if (!isAdmin) {
       setMessage("Operazione riservata all'amministratore.");
@@ -1713,6 +1742,48 @@ play_url: playUrl.trim() || null
     {play.description}
   </p>
 )}
+                  {isAdmin && (
+                    <div style={{ marginTop: "8px" }}>
+                      {descriptionEditPlayId === play.id ? (
+                        <div>
+                          <textarea
+                            value={descriptionDraft}
+                            onChange={event => setDescriptionDraft(event.target.value)}
+                            placeholder="Modifica descrizione..."
+                            rows={3}
+                            maxLength={2000}
+                            style={{ width: "100%", boxSizing: "border-box", resize: "vertical" }}
+                          />
+                          <button
+                            className="primary-btn"
+                            onClick={() => savePlayDescription(play)}
+                            disabled={savingDescription}
+                            style={{ marginTop: "8px" }}
+                          >
+                            {savingDescription ? "Salvataggio..." : "SALVA DESCRIZIONE"}
+                          </button>
+                          <button
+                            className="login-btn"
+                            onClick={() => { setDescriptionEditPlayId(null); setDescriptionDraft(""); }}
+                            disabled={savingDescription}
+                            style={{ marginTop: "8px", marginLeft: "8px" }}
+                          >
+                            Annulla
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          className="login-btn"
+                          onClick={() => {
+                            setDescriptionEditPlayId(play.id);
+                            setDescriptionDraft(play.description || "");
+                          }}
+                        >
+                          MODIFICA DESCRIZIONE
+                        </button>
+                      )}
+                    </div>
+                  )}
 
                   <div className="feature-card" style={{ marginTop: "12px", marginBottom: "12px" }}>
                     {play.comments?.length > 0 && (
