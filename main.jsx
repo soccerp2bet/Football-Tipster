@@ -1795,6 +1795,83 @@ play_url: playUrl.trim() || null
 )}
 
 
+                  <div style={{ display: "block", margin: "12px 0 0" }}>
+                              <style>{`
+                                @keyframes registerPulse {
+                                  0%, 100% { box-shadow: 0 0 0 0 rgba(210, 20, 35, .22), 0 5px 18px rgba(0, 0, 0, .22); }
+                                  50% { box-shadow: 0 0 0 6px rgba(210, 20, 35, 0), 0 5px 24px rgba(190, 0, 20, .22); }
+                                }
+                                @keyframes registerShine {
+                                  0% { transform: translateX(-140%) skewX(-20deg); }
+                                  55%, 100% { transform: translateX(220%) skewX(-20deg); }
+                                }
+                                @keyframes registerSideFloat {
+                                  0%, 100% { transform: translateY(0) rotate(-7deg) scale(1); }
+                                  50% { transform: translateY(-4px) rotate(7deg) scale(1.12); }
+                                }
+                                .register-side-emoji {
+                                  display: inline-block;
+                                  font-size: 25px;
+                                  line-height: 1;
+                                  animation: registerSideFloat 1.8s ease-in-out infinite;
+                                  filter: drop-shadow(0 2px 3px rgba(0,0,0,.14));
+                                }
+                                .register-side-emoji:last-child { animation-delay: .35s; }
+                                .register-cta {
+                                  position: relative;
+                                  overflow: hidden;
+                                  display: block;
+                                  text-align: center;
+                                  margin-top: 10px;
+                                  padding: 14px 16px;
+                                  border: 1px solid rgba(190, 0, 20, .45);
+                                  border-radius: 14px;
+                                  background: linear-gradient(110deg, #ffffff, #fffafa 52%, #ffffff);
+                                  color: #c8102e;
+                                  font-weight: 900;
+                                  font-size: 16px;
+                                  letter-spacing: .9px;
+                                  text-decoration: none;
+                                  animation: registerPulse 2.4s ease-in-out infinite;
+                                  transition: transform .2s ease, filter .2s ease;
+                                }
+                                .register-cta::after {
+                                  content: "";
+                                  position: absolute;
+                                  top: -30%;
+                                  left: 0;
+                                  width: 35%;
+                                  height: 160%;
+                                  background: linear-gradient(90deg, transparent, rgba(200,16,46,.13), transparent);
+                                  animation: registerShine 3.2s ease-in-out infinite;
+                                  pointer-events: none;
+                                }
+                                .register-cta:active { transform: scale(.98); filter: brightness(1.12); }
+                                @media (prefers-reduced-motion: reduce) {
+                                  .register-cta, .register-cta::after, .register-side-emoji { animation: none; }
+                                }
+                              `}</style>
+                              <a
+                                href="https://sportium.it/fwlink/account-registration?father=gkp2bet23"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="register-cta"
+                              >
+                                <span style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: "clamp(12px, 5vw, 28px)", lineHeight: 1.15 }}>
+                                  <span className="register-side-emoji" aria-hidden="true">🎁</span>
+                                  <span style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "3px" }}>
+                                    <span style={{ fontSize: "20px", fontWeight: 950, letterSpacing: "1.1px" }}>REGISTRATI</span>
+                                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px", fontSize: "12px", fontWeight: 800, letterSpacing: "1px" }}>
+                                      <svg viewBox="0 0 52 34" width="22" height="15" aria-hidden="true" style={{ flexShrink: 0 }}>
+                                        <path d="M49 2 12 13c-5 1-7 4-4 7l7 4c2 1 1 3-2 4L2 32l34-10c5-2 6-5 2-7l-7-3c-2-1-1-3 2-4z" fill="currentColor" />
+                                      </svg>
+                                      <span>SPORTIUM</span>
+                                    </span>
+                                  </span>
+                                  <span className="register-side-emoji" aria-hidden="true">⚽</span>
+                                </span>
+                              </a>
+                            </div>
                   <div className="play-views-count" aria-label={`${play.viewCount || 0} visualizzazioni`}>
                     <Eye size={14} />
                     <span>{play.viewCount || 0}</span>
