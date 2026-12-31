@@ -1672,9 +1672,7 @@ play_url: playUrl.trim() || null
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: play.originalImageUrl
-                        ? "repeat(2, minmax(0, 1fr))"
-                        : "1fr",
+                      gridTemplateColumns: "1fr",
                       gap: "10px",
                       alignItems: "start"
                     }}
