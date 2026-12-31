@@ -84,6 +84,7 @@ function App() {
   const [savingDescription, setSavingDescription] = useState(false);
   const [replacementImage, setReplacementImage] = useState(null);
   const [replacementResult, setReplacementResult] = useState("won");
+  const [screenshotLayout, setScreenshotLayout] = useState("below");
   const [updateComment, setUpdateComment] = useState("");
   const [updatingPlay, setUpdatingPlay] = useState(false);
 
@@ -1028,6 +1029,7 @@ play_url: playUrl.trim() || null
           original_image_path: play.original_image_path || play.image_path,
           image_path: newPath,
           result: replacementResult,
+          screenshot_layout: screenshotLayout,
           update_comment: updateComment.trim() || null
         })
         .eq("id", play.id);
@@ -1672,7 +1674,9 @@ play_url: playUrl.trim() || null
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "1fr",
+                      gridTemplateColumns: play.screenshot_layout === "side"
+                        ? "repeat(2, minmax(0, 1fr))"
+                        : "1fr",
                       gap: "10px",
                       alignItems: "start"
                     }}
@@ -1856,6 +1860,16 @@ play_url: playUrl.trim() || null
                             />
                           </label>
                           <label style={{ display: "block", marginTop: "10px" }}>
+                            Disposizione screenshot
+                            <select
+                              value={screenshotLayout}
+                              onChange={e => setScreenshotLayout(e.target.value)}
+                            >
+                              <option value="below">Uno sotto l\'altro</option>
+                              <option value="side">Affiancati</option>
+                            </select>
+                          </label>
+                          <label style={{ display: "block", marginTop: "10px" }}>
                             Esito finale
                             <select
                               value={replacementResult}
@@ -1887,7 +1901,7 @@ play_url: playUrl.trim() || null
                           </button>
                           <button
                             className="login-btn"
-                            onClick={() => { setEditingPlayId(null); setReplacementImage(null); setUpdateComment(""); }}
+                            onClick={() => { setEditingPlayId(null); setReplacementImage(null); setUpdateComment(""); setScreenshotLayout("below"); }}
                             disabled={updatingPlay}
                             style={{ marginTop: "8px" }}
                           >
@@ -1901,6 +1915,7 @@ play_url: playUrl.trim() || null
                             setEditingPlayId(play.id);
                             setReplacementImage(null);
                             setUpdateComment("");
+                            setScreenshotLayout(play.screenshot_layout || "below");
                             setReplacementResult(play.result === "pending" ? "won" : play.result);
                           }}
                           style={{ display: "block", marginTop: "12px" }}
