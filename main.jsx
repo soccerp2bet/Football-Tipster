@@ -77,6 +77,10 @@ function App() {
   const [selectedImage, setSelectedImage] = useState(null);
   const [description, setDescription] = useState("");
   const [playUrl, setPlayUrl] = useState("");
+  const [playOdds, setPlayOdds] = useState("");
+  const [playStakePercent, setPlayStakePercent] = useState("");
+  const [dailyBudget, setDailyBudget] = useState("");
+  const [savingBudget, setSavingBudget] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [editingPlayId, setEditingPlayId] = useState(null);
   const [descriptionEditPlayId, setDescriptionEditPlayId] = useState(null);
@@ -374,7 +378,7 @@ function App() {
 
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("expert_approved")
+      .select("expert_approved, daily_budget")
       .eq("id", userId)
       .maybeSingle();
 
@@ -386,11 +390,24 @@ function App() {
     }
 
     setIsExpert(profile?.expert_approved === true);
+    setDailyBudget(profile?.daily_budget == null ? "" : String(profile.daily_budget));
 
     if (admin) {
       await loadUsers();
       await loadTipsterRequests();
     }
+  }
+
+  async function saveDailyBudget() {
+    if (!session?.user?.id) return;
+    const value = Number(dailyBudget);
+    if (!Number.isFinite(value) || value <= 0) { setMessage("Inserisci un budget giornaliero valido."); return; }
+    setSavingBudget(true);
+    const { error } = await supabase.from("profiles").update({ daily_budget: value }).eq("id", session.user.id);
+    setSavingBudget(false);
+    if (error) { setMessage("Errore salvataggio budget: " + error.message); return; }
+    setDailyBudget(String(value));
+    setMessage("Budget giornaliero salvato.");
   }
 
   async function loadUsers() {
@@ -867,6 +884,12 @@ function App() {
   async function publishPlay(e) {
     e.preventDefault();
 
+    const budgetValue = Number(dailyBudget);
+    const oddsValue = Number(playOdds);
+    const stakePercentValue = Number(playStakePercent);
+    if (!Number.isFinite(budgetValue) || budgetValue <= 0) { setMessage("Imposta prima il tuo budget giornaliero nel Profilo."); return; }
+    if (!Number.isFinite(oddsValue) || oddsValue <= 1) { setMessage("Inserisci una quota valida, superiore a 1."); return; }
+    if (!Number.isFinite(stakePercentValue) || stakePercentValue <= 0 || stakePercentValue > 100) { setMessage("Inserisci uno stake percentuale tra 0,01 e 100."); return; }
     if (!selectedImage) {
       setMessage("Seleziona prima uno screenshot.");
       return;
@@ -915,7 +938,11 @@ function App() {
           user_id: session.user.id,
 image_path: path,
 description: description.trim() || null,
-play_url: playUrl.trim() || null
+play_url: playUrl.trim() || null,
+          odds: oddsValue,
+          stake_percent: stakePercentValue,
+          daily_budget_snapshot: budgetValue,
+          stake_amount: Math.round(budgetValue * stakePercentValue) / 100
 });
 
       if (insertError) {
@@ -951,6 +978,8 @@ play_url: playUrl.trim() || null
       setSelectedImage(null);
       setDescription("");
       setPlayUrl("");
+      setPlayOdds("");
+      setPlayStakePercent("");
       e.target.reset();
       setMessage("Giocata pubblicata correttamente!");
       await loadPlays();
@@ -1592,6 +1621,14 @@ play_url: playUrl.trim() || null
                 </h2>
 
                 <label>
+                  Quota (es. 1.85)
+                  <input type="number" min="1.01" step="0.01" value={playOdds} onChange={e => setPlayOdds(e.target.value)} required placeholder="1.85" />
+                </label>
+                <label>
+                  Stake (% del tuo budget giornaliero)
+                  <input type="number" min="0.01" max="100" step="0.01" value={playStakePercent} onChange={e => setPlayStakePercent(e.target.value)} required placeholder="es. 20" />
+                </label>
+                <label>
                   Screenshot della giocata
                   <input
                     type="file"
@@ -2145,6 +2182,17 @@ play_url: playUrl.trim() || null
               </div>
               <UserRound size={25} />
             </div>
+            <article className="feature-card" style={{ marginBottom: "12px" }}>
+              <h3>Budget giornaliero personale</h3>
+              <p>Imposta il budget che usi per calcolare lo stake delle tue giocate. È personale e non viene imposto agli altri tipster.</p>
+              <label>
+                Il tuo budget giornaliero (€)
+                <input type="number" min="0.01" step="0.01" value={dailyBudget} onChange={e => setDailyBudget(e.target.value)} placeholder="Es. 10 oppure 20" />
+              </label>
+              <button className="primary-btn" style={{ marginTop: "10px" }} disabled={savingBudget || !dailyBudget || Number(dailyBudget) <= 0} onClick={saveDailyBudget}>
+                {savingBudget ? "Salvataggio..." : "SALVA BUDGET"}
+              </button>
+            </article>
             <article className="feature-card profile-card">
               <p><strong>Email</strong><span>{session?.user?.email || "—"}</span></p>
               <p><strong>Ruolo</strong><span>{isAdmin ? "Amministratore" : isExpert ? "Tipster approvato" : "Utente"}</span></p>
