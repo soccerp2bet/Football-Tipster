@@ -2183,6 +2183,14 @@ play_url: playUrl.trim() || null
                 </button>
               </article>
 
+              <article className="feature-card" style={{ marginBottom: "12px" }}>
+                <h3>👥 Utenti registrati</h3>
+                <p style={{ fontSize: "28px", fontWeight: "700", margin: "8px 0 0" }}>{users.length}</p>
+                <button className="login-btn" onClick={loadUsers} style={{ marginTop: "10px" }}>
+                  <RefreshCw size={15} /> Aggiorna conteggio
+                </button>
+              </article>
+
               <button
                 className="primary-btn"
                 onClick={() => {
