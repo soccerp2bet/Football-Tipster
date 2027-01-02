@@ -934,6 +934,33 @@ function App() {
     setPublishing(true);
     setMessage("");
 
+    const now = new Date();
+    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const nextDayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const { data: todayPlays, error: todayPlaysError } = await supabase
+      .from("plays")
+      .select("stake_amount")
+      .eq("user_id", session.user.id)
+      .gte("created_at", dayStart.toISOString())
+      .lt("created_at", nextDayStart.toISOString());
+
+    if (todayPlaysError) {
+      setPublishing(false);
+      setMessage("Non riesco a verificare lo stake già utilizzato oggi: " + todayPlaysError.message);
+      return;
+    }
+
+    const alreadyAllocated = (todayPlays || []).reduce(
+      (sum, play) => sum + Number(play.stake_amount || 0), 0
+    );
+    const newStakeAmount = Math.round(budgetValue * stakePercentValue) / 100;
+    if (alreadyAllocated + newStakeAmount > budgetValue + 0.001) {
+      setPublishing(false);
+      const remaining = Math.max(0, budgetValue - alreadyAllocated);
+      setMessage(`Budget giornaliero superato. Oggi hai già allocato ${alreadyAllocated.toFixed(2)} €; ti restano ${remaining.toFixed(2)} €.`);
+      return;
+    }
+
     let path = null;
 
     try {
