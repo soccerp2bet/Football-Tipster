@@ -398,6 +398,37 @@ function App() {
     }
   }
 
+  function getTipsterStats(tipsterId) {
+    const tracked = plays.filter(play =>
+      play.user_id === tipsterId &&
+      Number(play.odds) > 1 &&
+      Number(play.stake_amount) > 0 &&
+      ["won", "lost", "void"].includes(play.result)
+    );
+    const calculate = items => {
+      const won = items.filter(play => play.result === "won").length;
+      const lost = items.filter(play => play.result === "lost").length;
+      const voided = items.filter(play => play.result === "void").length;
+      const staked = items.filter(play => play.result !== "void").reduce((sum, play) => sum + Number(play.stake_amount || 0), 0);
+      const profit = items.reduce((sum, play) => {
+        if (play.result === "won") return sum + Number(play.stake_amount) * (Number(play.odds) - 1);
+        if (play.result === "lost") return sum - Number(play.stake_amount);
+        return sum;
+      }, 0);
+      return {
+        won, lost, voided, profit, staked,
+        roi: staked > 0 ? profit / staked * 100 : 0,
+        success: won + lost > 0 ? won / (won + lost) * 100 : 0
+      };
+    };
+    const monthly = {};
+    tracked.forEach(play => {
+      const key = String(play.created_at || "").slice(0, 7);
+      if (key) (monthly[key] ||= []).push(play);
+    });
+    return { total: calculate(tracked), monthly: Object.entries(monthly).sort((a,b) => b[0].localeCompare(a[0])).map(([month, items]) => ({ month, ...calculate(items) })) };
+  }
+
   async function saveDailyBudget() {
     if (!session?.user?.id) return;
     const value = Number(dailyBudget);
@@ -2128,6 +2159,25 @@ play_url: playUrl.trim() || null,
                       <p>{tipster.specialty || "Tipster Football Tipster"}</p>
                       {tipster.bio && <p>{tipster.bio}</p>}
                       <span>{followCounts[tipster.id] || 0} follower</span>
+                      {(() => {
+                        const stats = getTipsterStats(tipster.id);
+                        return (
+                          <div style={{ marginTop: "12px", padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.06)" }}>
+                            <strong>Statistiche tipster</strong>
+                            <p style={{ margin: "6px 0" }}>Giocate tracciate: {stats.total.won + stats.total.lost + stats.total.voided} · Vinte: {stats.total.won} · Perse: {stats.total.lost} · Annullate: {stats.total.voided}</p>
+                            <p style={{ margin: "6px 0" }}>Profitto/perdita: <strong style={{ color: stats.total.profit >= 0 ? "#16C784" : "#F04444" }}>{stats.total.profit.toFixed(2)} €</strong></p>
+                            <p style={{ margin: "6px 0" }}>ROI: {stats.total.roi.toFixed(2)}% · Successo: {stats.total.success.toFixed(2)}%</p>
+                            <p style={{ margin: "6px 0" }}>Stake medio: {stats.total.won + stats.total.lost > 0 ? (stats.total.staked / (stats.total.won + stats.total.lost)).toFixed(2) : "0.00"} €</p>
+                            <strong style={{ display: "block", marginTop: "10px" }}>Andamento mensile</strong>
+                            {stats.monthly.length === 0 ? <p>Nessuna giocata con quota e stake registrati.</p> : stats.monthly.map(item => (
+                              <p key={item.month} style={{ margin: "5px 0" }}>
+                                {item.month}: {item.won}W / {item.lost}P / {item.voided}A · {item.profit >= 0 ? "+" : ""}{item.profit.toFixed(2)} € · ROI {item.roi.toFixed(2)}%
+                              </p>
+                            ))}
+                            <small style={{ opacity: 0.75 }}>Statistiche basate sui dati di stake e quota registrati per ogni giocata. Le giocate precedenti prive di questi dati non sono incluse.</small>
+                          </div>
+                        );
+                      })()}
                       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "10px" }}>
                         {tipster.id !== session?.user?.id && (
                           <button className="primary-btn" onClick={() => toggleTipsterFollow(tipster.id)}>
